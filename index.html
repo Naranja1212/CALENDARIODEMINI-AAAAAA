@@ -194,8 +194,13 @@ h1 {
 
 /* Sobres especiales */
 
-.door.big {
+.door.special {
     grid-column: span 2;
+}
+
+.door[data-day="12"],
+.door[data-day="24"] {
+    grid-column: 1 / -1;
 }
 
 /* Efecto al pasar el ratón */
