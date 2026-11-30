@@ -204,6 +204,12 @@ h1 {
     grid-column: 1 / -1;
 }
 
+/* Días que ocupan 3 columnas */
+.door[data-day="9"],
+.door[data-day="18"] {
+    grid-column: span 3;
+}
+
 /* Efecto al pasar el ratón */
 
 @media (hover: hover) {
