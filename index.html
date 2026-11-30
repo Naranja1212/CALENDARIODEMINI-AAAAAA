@@ -198,10 +198,6 @@ h1 {
     grid-column: span 2;
 }
 
-.door.big2 {
-    grid-column: span2;
-}
-
 /* Solo los días 12 y 24 ocupan todo el ancho */
 .door[data-day="12"],
 .door[data-day="24"] {
@@ -611,14 +607,11 @@ function renderCalendar() {
         button.dataset.day = day;
         button.setAttribute("aria-label", `Sobre del día ${day}`);
     
-        if ([3, 12, 21, 24].includes(day)) {
+        if ([3, 6, 9, 12, 15, 18, 21, 24].includes(day)) {
             button.classList.add("big");
         }
 
-        if ([6, 18, 23].incudes(day)) {
-            button.classList.add("big2");
-        }
-
+     
         if (door && door.unlocked) {
             button.classList.add("open");
         }
