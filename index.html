@@ -37,9 +37,7 @@ body {
     background-attachment: fixed;
 }
 
-/* ==================================
-   ENCABEZADO
-================================== */
+/* ENCABEZADO */
 
 header {
     position: relative;
@@ -69,9 +67,7 @@ h1 {
     background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
-/* ==================================
-   CONTADOR
-================================== */
+/* CONTADOR */
 
 .counter {
     display: inline-block;
@@ -87,9 +83,7 @@ h1 {
     box-shadow: 0 4px 20px #30000c30;
 }
 
-/* ==================================
-   CALENDARIO
-================================== */
+/* CALENDARIO */
 
 .calendar {
     position: relative;
@@ -97,7 +91,10 @@ h1 {
     width: min(100%, 760px);
     margin: auto;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    /* SIEMPRE 4 COLUMNAS */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
     grid-auto-rows: clamp(65px, 10vw, 90px);
     gap: 10px;
 }
@@ -127,7 +124,7 @@ h1 {
     animation: doorAppear .65s ease forwards;
 }
 
-/* Entrada progresiva */
+/* ENTRADA PROGRESIVA */
 
 .door:nth-child(1) { animation-delay: .04s; }
 .door:nth-child(2) { animation-delay: .08s; }
@@ -154,6 +151,8 @@ h1 {
 .door:nth-child(23) { animation-delay: .92s; }
 .door:nth-child(24) { animation-delay: .96s; }
 
+/* COLORES */
+
 .door:nth-child(6n+1) { background: linear-gradient(145deg, #ffe1e5, #f7b7c3); }
 .door:nth-child(6n+2) { background: linear-gradient(145deg, #ffd1dc, #ed9eaf); }
 .door:nth-child(6n+3) { background: linear-gradient(145deg, #fff0dc, #f4cba9); }
@@ -161,7 +160,7 @@ h1 {
 .door:nth-child(6n+5) { background: linear-gradient(145deg, #ffdddd, #f0aeb3); }
 .door:nth-child(6n) { background: linear-gradient(145deg, #ffebd9, #e9c2a8); }
 
-/* Brillo superior */
+/* BRILLO SUPERIOR */
 
 .door::before {
     content: "";
@@ -174,7 +173,7 @@ h1 {
     clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-/* Corazón */
+/* CORAZÓN */
 
 .door::after {
     content: "♥";
@@ -192,25 +191,20 @@ h1 {
     z-index: 2;
 }
 
-/* Sobres especiales */
+/* DISTRIBUCIÓN DE CASILLAS */
 
+/* Casillas especiales de 2 columnas */
 .door.big {
     grid-column: span 2;
 }
 
-/* Solo los días 12 y 24 ocupan todo el ancho */
+/* Días 12 y 24: ancho completo */
 .door[data-day="12"],
 .door[data-day="24"] {
-    grid-column: 1 / -1;
+    grid-column: span 4;
 }
 
-/* Días que ocupan 3 columnas */
-.door[data-day="9"],
-.door[data-day="18"] {
-    grid-column: span 3;
-}
-
-/* Efecto al pasar el ratón */
+/* EFECTO AL PASAR EL RATÓN */
 
 @media (hover: hover) {
     .door:hover {
@@ -220,7 +214,7 @@ h1 {
     }
 }
 
-/* Sobres abiertos */
+/* SOBRES ABIERTOS */
 
 .door.open {
     border: 2px solid var(--gold);
@@ -236,15 +230,11 @@ h1 {
     transform: translate(-50%, -50%) scale(1.2);
 }
 
-/* Animación de pulsación */
-
 .door:active {
     transform: scale(.93);
 }
 
-/* ==================================
-   MENSAJE
-================================== */
+/* MENSAJE */
 
 .message {
     position: relative;
@@ -298,9 +288,7 @@ h1 {
     color: #ffe0bd;
 }
 
-/* ==================================
-   ANIMACIONES DEL MENSAJE
-================================== */
+/* ANIMACIONES DEL MENSAJE */
 
 .message.show {
     animation: messageAppear .55s ease both;
@@ -339,9 +327,7 @@ h1 {
     }
 }
 
-/* ==================================
-   CORAZONES DEL FONDO
-================================== */
+/* CORAZONES DEL FONDO */
 
 .background-hearts {
     position: fixed;
@@ -377,9 +363,7 @@ h1 {
     }
 }
 
-/* ==================================
-   CELEBRACIÓN DÍA 24
-================================== */
+/* CELEBRACIÓN DÍA 24 */
 
 .celebration {
     position: fixed;
@@ -409,9 +393,7 @@ h1 {
     }
 }
 
-/* ==================================
-   MÓVIL
-================================== */
+/* MÓVIL */
 
 @media (max-width: 550px) {
     body {
@@ -434,7 +416,7 @@ h1 {
     }
 }
 
-/* Respeta la preferencia de movimiento reducido */
+/* MOVIMIENTO REDUCIDO */
 
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -472,9 +454,7 @@ h1 {
 
 <script>
 
-// ======================================
 // CONFIGURACIÓN DE SUPABASE
-// ======================================
 
 const SUPABASE_URL = "https://kthbliplpneullujlfgl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_hSvriaiXaQCYyGU8pzeqZQ_oaCGB4n0";
@@ -484,9 +464,7 @@ const db = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-// ======================================
 // ELEMENTOS
-// ======================================
 
 const calendar = document.getElementById("calendar");
 const message = document.getElementById("message");
@@ -494,9 +472,7 @@ const celebration = document.getElementById("celebration");
 
 let doors = [];
 
-// ======================================
 // CONTADOR
-// ======================================
 
 function updateCounter() {
     const now = new Date();
@@ -513,9 +489,7 @@ function updateCounter() {
 
 updateCounter();
 
-// ======================================
 // CORAZONES DEL FONDO
-// ======================================
 
 function createBackgroundHearts() {
     const container = document.getElementById("backgroundHearts");
@@ -535,9 +509,7 @@ function createBackgroundHearts() {
     }
 }
 
-// ======================================
 // CELEBRACIÓN ESPECIAL
-// ======================================
 
 function celebrateDay24() {
     celebration.innerHTML = "";
@@ -560,22 +532,17 @@ function celebrateDay24() {
     }, 5500);
 }
 
-// ======================================
 // ANIMAR MENSAJE
-// ======================================
 
 function animateMessage() {
     message.classList.remove("show");
 
-    // Reinicia la animación
     void message.offsetWidth;
 
     message.classList.add("show");
 }
 
-// ======================================
 // CARGAR SOBRES
-// ======================================
 
 async function loadDoors() {
     const { data, error } = await db
@@ -597,27 +564,30 @@ async function loadDoors() {
     renderCalendar();
 }
 
-// ======================================
 // DIBUJAR CALENDARIO
-// ======================================
 
 function renderCalendar() {
     calendar.innerHTML = "";
 
     for (let day = 1; day <= 24; day++) {
-        const door = doors.find(d => d.day === day);
+        const door = doors.find(d => Number(d.day) === day);
 
         const button = document.createElement("button");
 
         button.className = "door";
         button.dataset.day = day;
         button.setAttribute("aria-label", `Sobre del día ${day}`);
-    
-        if ([3, 6, 9, 12, 15, 18, 21, 24].includes(day)) {
+
+        // Especiales de dos columnas
+        if ([3, 6, 9, 15, 18, 21].includes(day)) {
             button.classList.add("big");
         }
 
-     
+        // Los días 12 y 24 ocupan las cuatro columnas
+        if (day === 12 || day === 24) {
+            button.classList.add("full");
+        }
+
         if (door && door.unlocked) {
             button.classList.add("open");
         }
@@ -633,12 +603,10 @@ function renderCalendar() {
     }
 }
 
-// ======================================
 // ABRIR SOBRE
-// ======================================
 
 async function openDoor(day) {
-    const door = doors.find(d => d.day === day);
+    const door = doors.find(d => Number(d.day) === day);
 
     if (!door || !door.unlocked) {
         message.innerHTML = "";
@@ -664,12 +632,10 @@ async function openDoor(day) {
 
     animateMessage();
 
-    // Celebración especial del día 24
     if (day === 24) {
         celebrateDay24();
     }
 
-    // Si no hay archivo, terminamos
     if (!door.media_path) return;
 
     const loading = document.createElement("p");
@@ -725,9 +691,7 @@ async function openDoor(day) {
     message.appendChild(media);
 }
 
-// ======================================
 // INICIAR
-// ======================================
 
 async function start() {
     createBackgroundHearts();
