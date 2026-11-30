@@ -95,13 +95,20 @@ h1 {
     z-index: 2;
 }
 
-.door:hover { transform: translateY(-4px) rotate(-2deg); }
+.door:hover {
+    transform: translateY(-4px) rotate(-2deg);
+}
 
 .door.big { grid-column: span 2; }
 
 .door.open {
     border-color: #ffe5a0;
     box-shadow: 0 0 12px #ffcf7a90;
+}
+
+.door:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
 }
 
 .message {
@@ -127,62 +134,15 @@ h1 {
     margin-top: 12px;
 }
 
-.admin-box {
-    width: min(95%, 550px);
-    margin: 35px auto;
-    padding: 20px;
-    background: #400817cc;
-    border: 1px solid #ffffff50;
-    border-radius: 16px;
-    text-align: left;
+.message a {
+    display: inline-block;
+    margin-top: 12px;
+    color: #ffe0bd;
 }
 
-.admin-box h2 { text-align: center; }
-
-input, textarea, select {
-    display: block;
-    width: 100%;
-    margin: 9px 0 15px;
-    padding: 12px;
-    border: 1px solid #ffffff60;
-    border-radius: 9px;
-    background: #ffffffed;
-    color: #38101b;
-    font: inherit;
+.loading {
+    opacity: .8;
 }
-
-textarea {
-    min-height: 120px;
-    resize: vertical;
-}
-
-button.action {
-    padding: 11px 16px;
-    border: 0;
-    border-radius: 9px;
-    background: #ffd1d8;
-    color: #581526;
-    font-weight: bold;
-    cursor: pointer;
-    margin: 4px;
-}
-
-button.action:hover { background: white; }
-
-.admin-day {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px;
-    border-bottom: 1px solid #ffffff30;
-}
-
-.admin-day span { flex: 1; }
-
-.status { font-size: 13px; opacity: .85; }
-
-.hidden { display: none; }
 
 @media (max-width: 550px) {
     body { padding: 20px 10px 35px; }
@@ -211,8 +171,6 @@ button.action:hover { background: white; }
     Selecciona un sobre para descubrir qué esconde... 💌
 </div>
 
-<!-- ADMINISTRACIÓN -->
-
 <script>
 // ======================================
 // CONFIGURACIÓN DE SUPABASE
@@ -232,6 +190,7 @@ const db = window.supabase.createClient(
 
 const calendar = document.getElementById("calendar");
 const message = document.getElementById("message");
+
 let doors = [];
 
 // ======================================
@@ -271,11 +230,12 @@ async function loadDoors() {
     }
 
     doors = data || [];
-
     renderCalendar();
-
-    
 }
+
+// ======================================
+// DIBUJAR CALENDARIO
+// ======================================
 
 function renderCalendar() {
     calendar.innerHTML = "";
@@ -285,6 +245,7 @@ function renderCalendar() {
 
         const button = document.createElement("button");
         button.className = "door";
+        button.setAttribute("aria-label", `Sobre del día ${day}`);
 
         if ([3, 6, 12, 18, 21, 24].includes(day)) {
             button.classList.add("big");
@@ -296,6 +257,7 @@ function renderCalendar() {
 
         const number = document.createElement("span");
         number.textContent = day;
+
         button.appendChild(number);
 
         button.addEventListener("click", () => openDoor(day));
@@ -327,77 +289,56 @@ async function openDoor(day) {
 
     message.append(title, content);
 
-    if (door.media_path) {
-        const { data, error } = await db.storage
-            .from("surprises")
-            .createSignedUrl(door.media_path, 3600);
+    if (!door.media_path) return;
 
-        if (error) {
-            console.error(error);
-            content.textContent +=
-                "\nNo se ha podido cargar el archivo.";
-            return;
-        }
+    message.classList.add("loading");
 
-        const url = data.signedUrl;
-        let media;
+    const { data, error } = await db.storage
+        .from("surprises")
+        .createSignedUrl(door.media_path, 3600);
 
-        if (door.media_type === "image") {
-            media = document.createElement("img");
-            media.src = url;
-        } else if (door.media_type === "video") {
-            media = document.createElement("video");
-            media.src = url;
-            media.controls = true;
-        } else if (door.media_type === "audio") {
-            media = document.createElement("audio");
-            media.src = url;
-            media.controls = true;
-        } else {
-            media = document.createElement("a");
-            media.href = url;
-            media.target = "_blank";
-            media.textContent = "Abrir archivo";
-        }
+    message.classList.remove("loading");
 
-        message.appendChild(media);
+    if (error) {
+        console.error(error);
+        content.textContent +=
+            "\nNo se ha podido cargar el archivo.";
+        return;
     }
-}
 
+    const url = data.signedUrl;
+    let media;
+
+    if (door.media_type === "image") {
+        media = document.createElement("img");
+        media.src = url;
+        media.alt = "Sorpresa especial";
+    } else if (door.media_type === "video") {
+        media = document.createElement("video");
+        media.src = url;
+        media.controls = true;
+        media.playsInline = true;
+    } else if (door.media_type === "audio") {
+        media = document.createElement("audio");
+        media.src = url;
+        media.controls = true;
+    } else {
+        media = document.createElement("a");
+        media.href = url;
+        media.target = "_blank";
+        media.rel = "noopener noreferrer";
+        media.textContent = "Abrir archivo";
+    }
+
+    message.appendChild(media);
+}
 
 // ======================================
 // INICIAR
 // ======================================
 
 async function start() {
-    if (
-        SUPABASE_URL.includes("PEGA_AQUI") ||
-        SUPABASE_KEY.includes("PEGA_AQUI")
-    ) {
-        message.textContent =
-            "Primero tienes que configurar la conexión con Supabase.";
-        return;
-    }
-
-    await loadDoors();
-
-    const { data } = await db.auth.getSession();
-
-    if (data.session) {
-        await checkAdmin();
-    }
-}
-
-async function start() {
-    if (
-        SUPABASE_URL.includes("PEGA_AQUI") ||
-        SUPABASE_KEY.includes("PEGA_AQUI")
-    ) {
-        message.textContent =
-            "Primero tienes que configurar la conexión con Supabase.";
-        return;
-    }
-
+    message.textContent = "Preparando las sorpresitas... ❤️";
     await loadDoors();
 }
 
