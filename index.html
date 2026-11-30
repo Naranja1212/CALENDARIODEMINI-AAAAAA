@@ -205,7 +205,7 @@ h1 {
 }
     
 /* Días que ocupan 3 columnas */
-.door[data-day="9"],
+.door[data-day="8"],
 .door[data-day="17"] {
     grid-column: span 3;
 }
@@ -584,7 +584,7 @@ function renderCalendar() {
         button.setAttribute("aria-label", `Sobre del día ${day}`);
 
         // Especiales de dos columnas
-        if ([3, 5, 8, 15, 17, 21].includes(day)) {
+        if ([3, 5, 8, 15, 17, 19, 21].includes(day)) {
             button.classList.add("big");
         }
 
