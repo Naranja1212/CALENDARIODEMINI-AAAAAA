@@ -607,7 +607,7 @@ function renderCalendar() {
         button.dataset.day = day;
         button.setAttribute("aria-label", `Sobre del día ${day}`);
     
-        if ([3, 6, 9, 12, 15, 18, 21, 24].includes(day)) {
+        if ([1, 3, 6, 9, 12, 13, 15, 18, 21, 24].includes(day)) {
             button.classList.add("big");
         }
 
