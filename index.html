@@ -213,67 +213,6 @@ button.action:hover { background: white; }
 
 <!-- ADMINISTRACIÓN -->
 
-<div class="admin-box">
-    <h2>🔐 Zona privada</h2>
-
-    <div id="login">
-        <p>Acceso exclusivo para el administrador.</p>
-
-        <label>Correo electrónico</label>
-        <input id="email" type="email" placeholder="Tu correo">
-
-        <label>Contraseña</label>
-        <input id="password" type="password" placeholder="Tu contraseña">
-
-        <button class="action" id="loginBtn">
-            Entrar
-        </button>
-    </div>
-
-    <div id="panel" class="hidden">
-        <p>¡Has entrado como administrador! ❤️</p>
-
-        <label>Selecciona un día</label>
-        <select id="daySelect"></select>
-
-        <label>Título de la sorpresa</label>
-        <input id="titleInput" placeholder="Ej: Una cartita para ti">
-
-        <label>Contenido de la sorpresa</label>
-        <textarea id="contentInput"
-        placeholder="Escribe aquí tu carta o mensaje..."></textarea>
-
-        <label>Archivo (foto, audio, vídeo o documento)</label>
-        <input id="fileInput" type="file"
-        accept="image/*,audio/*,video/*,.pdf">
-
-        <p class="status" id="fileStatus">
-            Puedes dejarlo vacío si no quieres subir un archivo.
-        </p>
-
-        <button class="action" id="saveBtn">
-            Guardar contenido
-        </button>
-
-        <button class="action" id="unlockBtn">
-            Desbloquear día
-        </button>
-
-        <button class="action" id="lockBtn">
-            Cerrar día
-        </button>
-
-        <h3>Estado de los sobres</h3>
-        <div id="adminList"></div>
-
-        <button class="action" id="logoutBtn">
-            Cerrar sesión
-        </button>
-    </div>
-
-    <p id="adminStatus" class="status"></p>
-</div>
-
 <script>
 // ======================================
 // CONFIGURACIÓN DE SUPABASE
@@ -293,12 +232,7 @@ const db = window.supabase.createClient(
 
 const calendar = document.getElementById("calendar");
 const message = document.getElementById("message");
-const loginBox = document.getElementById("login");
-const panel = document.getElementById("panel");
-
-let isAdmin = false;
 let doors = [];
-let selectedDay = 1;
 
 // ======================================
 // CONTADOR
@@ -340,9 +274,7 @@ async function loadDoors() {
 
     renderCalendar();
 
-    if (isAdmin) {
-        renderAdminList();
-    }
+    
 }
 
 function renderCalendar() {
@@ -432,244 +364,6 @@ async function openDoor(day) {
     }
 }
 
-// ======================================
-// INICIO DE SESIÓN
-// ======================================
-
-document.getElementById("loginBtn").onclick = async () => {
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
-
-    const status = document.getElementById("adminStatus");
-    status.textContent = "Comprobando cuenta...";
-
-    const { error } = await db.auth.signInWithPassword({
-        email,
-        password
-    });
-
-    if (error) {
-        status.textContent = "Error: " + error.message;
-        return;
-    }
-
-    await checkAdmin();
-};
-
-async function checkAdmin() {
-    const { data: sessionData } = await db.auth.getSession();
-
-    if (!sessionData.session) return;
-
-    const { data, error } = await db.rpc("is_admin");
-
-    if (error || data !== true) {
-        await db.auth.signOut();
-        document.getElementById("adminStatus").textContent =
-            "Esta cuenta no tiene permisos de administrador.";
-        return;
-    }
-
-    isAdmin = true;
-    loginBox.classList.add("hidden");
-    panel.classList.remove("hidden");
-
-    document.getElementById("adminStatus").textContent =
-        "Sesión iniciada correctamente.";
-
-    await loadDoors();
-    fillDaySelect();
-}
-
-// ======================================
-// SELECTOR DE DÍAS
-// ======================================
-
-function fillDaySelect() {
-    const select = document.getElementById("daySelect");
-    select.innerHTML = "";
-
-    for (let day = 1; day <= 24; day++) {
-        const option = document.createElement("option");
-        option.value = day;
-        option.textContent = `Día ${day}`;
-        select.appendChild(option);
-    }
-
-    select.onchange = () => {
-        selectedDay = Number(select.value);
-        loadEditor();
-    };
-
-    loadEditor();
-}
-
-function loadEditor() {
-    const door = doors.find(d => d.day === selectedDay);
-
-    document.getElementById("titleInput").value =
-        door?.title || "";
-
-    document.getElementById("contentInput").value =
-        door?.content || "";
-
-    document.getElementById("fileInput").value = "";
-
-    document.getElementById("fileStatus").textContent =
-        door?.media_path
-        ? "Este día ya tiene un archivo. Puedes subir otro para sustituirlo."
-        : "Este día todavía no tiene archivos.";
-}
-
-// ======================================
-// GUARDAR CONTENIDO
-// ======================================
-
-document.getElementById("saveBtn").onclick = async () => {
-    if (!isAdmin) return;
-
-    const status = document.getElementById("adminStatus");
-
-    status.textContent = "Guardando...";
-
-    const title = document.getElementById("titleInput").value;
-    const content = document.getElementById("contentInput").value;
-    const file = document.getElementById("fileInput").files[0];
-
-    const update = {
-        title,
-        content
-    };
-
-    if (file) {
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const path = `${selectedDay}/${Date.now()}_${safeName}`;
-
-        const { error: uploadError } = await db.storage
-            .from("surprises")
-            .upload(path, file);
-
-        if (uploadError) {
-            status.textContent =
-                "Error al subir el archivo: " + uploadError.message;
-            return;
-        }
-
-        update.media_path = path;
-
-        if (file.type.startsWith("image/")) {
-            update.media_type = "image";
-        } else if (file.type.startsWith("audio/")) {
-            update.media_type = "audio";
-        } else if (file.type.startsWith("video/")) {
-            update.media_type = "video";
-        } else {
-            update.media_type = "file";
-        }
-    }
-
-    const { error } = await db
-        .from("doors")
-        .update(update)
-        .eq("day", selectedDay);
-
-    if (error) {
-        status.textContent =
-            "Error al guardar: " + error.message;
-        return;
-    }
-
-    status.textContent = "¡Contenido guardado! ❤️";
-
-    await loadDoors();
-    loadEditor();
-};
-
-// ======================================
-// DESBLOQUEAR / CERRAR
-// ======================================
-
-async function changeLock(unlocked) {
-    if (!isAdmin) return;
-
-    const { error } = await db
-        .from("doors")
-        .update({ unlocked })
-        .eq("day", selectedDay);
-
-    if (error) {
-        document.getElementById("adminStatus").textContent =
-            "Error: " + error.message;
-        return;
-    }
-
-    document.getElementById("adminStatus").textContent =
-        unlocked
-        ? `¡Día ${selectedDay} desbloqueado! ❤️`
-        : `Día ${selectedDay} cerrado.`;
-
-    await loadDoors();
-    loadEditor();
-}
-
-document.getElementById("unlockBtn").onclick =
-    () => changeLock(true);
-
-document.getElementById("lockBtn").onclick =
-    () => changeLock(false);
-
-// ======================================
-// LISTA DE ADMINISTRACIÓN
-// ======================================
-
-function renderAdminList() {
-    const list = document.getElementById("adminList");
-    list.innerHTML = "";
-
-    doors.forEach(door => {
-        const row = document.createElement("div");
-        row.className = "admin-day";
-
-        const label = document.createElement("span");
-        label.textContent = `Día ${door.day} — ${
-            door.unlocked ? "Abierto 🔓" : "Cerrado 🔒"
-        }`;
-
-        const button = document.createElement("button");
-        button.className = "action";
-        button.textContent = "Editar";
-
-        button.onclick = () => {
-            selectedDay = door.day;
-            document.getElementById("daySelect").value = door.day;
-            loadEditor();
-            window.scrollTo({
-                top: document.querySelector(".admin-box").offsetTop,
-                behavior: "smooth"
-            });
-        };
-
-        row.append(label, button);
-        list.appendChild(row);
-    });
-}
-
-// ======================================
-// CERRAR SESIÓN
-// ======================================
-
-document.getElementById("logoutBtn").onclick = async () => {
-    await db.auth.signOut();
-
-    isAdmin = false;
-    panel.classList.add("hidden");
-    loginBox.classList.remove("hidden");
-
-    document.getElementById("adminStatus").textContent =
-        "Sesión cerrada.";
-
-    await loadDoors();
-};
 
 // ======================================
 // INICIAR
@@ -692,6 +386,19 @@ async function start() {
     if (data.session) {
         await checkAdmin();
     }
+}
+
+async function start() {
+    if (
+        SUPABASE_URL.includes("PEGA_AQUI") ||
+        SUPABASE_KEY.includes("PEGA_AQUI")
+    ) {
+        message.textContent =
+            "Primero tienes que configurar la conexión con Supabase.";
+        return;
+    }
+
+    await loadDoors();
 }
 
 start();
