@@ -551,10 +551,17 @@ function updateCounter() {
         Math.ceil((christmas - now) / 86400000)
     );
 
-    document.getElementById("counter").textContent =
-        `🎄 Faltan ${days} días para Navidad 🎄`;
-}
+   const birthday = new Date(now.getFullYear(), 11, 12);
 
+const daysBirthday = Math.max(
+    0,
+    Math.ceil((birthday - now) / 86400000)
+);
+
+document.getElementById("counter").innerHTML =
+    `🎂 Faltan ${daysBirthday} días para tu cumple 🎂<br>
+     🎄 Faltan ${days} días para Navidad 🎄`;
+}
 updateCounter();
 
 // CORAZONES DEL FONDO
