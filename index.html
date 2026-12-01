@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#650d20">
-<title>Pa MINIÑA PESOSA ✨✨✨</title>
+<title>PA MINIÑA PESOSA ✨✨✨</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -507,7 +507,7 @@ h1 {
 <header>
     <h1>Pa MINIÑA PESOSA ✨✨✨</h1>
     <div class="subtitle">
-        24 sorpresitas para alguien muy especial ❤️
+        24 sorpresitas pa miniña pesositaaa ❤️
     </div>
     <div class="decorative-line"></div>
 </header>
@@ -515,7 +515,7 @@ h1 {
 <div class="counter" id="counter"></div>
 
 <div class="message" id="message">
-    Selecciona un sobre para descubrir qué esconde... 💌
+    Selecciona un sobre para descubrir qué esconde :3 💌
 </div>
 
 <div class="calendar" id="calendar"></div>
@@ -701,7 +701,7 @@ async function addSpotifyPlayer(spotifyUrl) {
 
     const heading = document.createElement("h3");
     heading.className = "spotify-heading";
-    heading.textContent = "Una canción para ti ❤️";
+    heading.textContent = "Una canción para ti <3";
 
     const caption = document.createElement("p");
     caption.className = "spotify-caption";
@@ -742,7 +742,7 @@ async function addSpotifyPlayer(spotifyUrl) {
             }
         }
     } catch (error) {
-        console.warn("No se pudo cargar la portada de Spotify:", error);
+        console.warn("No se pudo cargar la portada de Spotify :C :", error);
     }
 
     // REPRODUCTOR OFICIAL
@@ -778,7 +778,7 @@ async function openDoor(day) {
         message.innerHTML = "";
 
         const text = document.createElement("p");
-        text.textContent = "Este sobre todavía está cerrado... ❤️";
+        text.textContent = "Este sobre todavía está cerradou jeje";
 
         message.appendChild(text);
         animateMessage();
@@ -797,7 +797,7 @@ async function openDoor(day) {
 
     animateMessage();
 
-    if (day === 24) {
+    if (day === 12 || day === 24) {
         celebrateDay24();
     }
 
@@ -812,7 +812,7 @@ async function openDoor(day) {
     if (!door.media_path) return;
 
     const loading = document.createElement("p");
-    loading.textContent = "Preparando tu sorpresa... ❤️";
+    loading.textContent = "Preparando tu sorpresitaa :3 ❤️";
     message.appendChild(loading);
 
     const { data, error } = await db.storage
@@ -825,7 +825,7 @@ async function openDoor(day) {
         console.error(error);
 
         const errorText = document.createElement("p");
-        errorText.textContent = "No se ha podido cargar el archivo.";
+        errorText.textContent = "No se ha podido cargar el archivo :C";
 
         message.appendChild(errorText);
         return;
@@ -837,7 +837,7 @@ async function openDoor(day) {
     if (door.media_type === "image") {
         media = document.createElement("img");
         media.src = url;
-        media.alt = "Sorpresa especial";
+        media.alt = "Sorpresa epesial";
     }
 
     else if (door.media_type === "video") {
@@ -870,7 +870,7 @@ async function start() {
     createBackgroundHearts();
 
     message.textContent =
-        "Preparando las sorpresitas... ❤️";
+        "Preparando las sorpresitas :3 ❤️";
 
     await loadDoors();
 }
