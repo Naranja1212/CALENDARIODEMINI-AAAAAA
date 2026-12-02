@@ -126,7 +126,26 @@
       <button id="unlockBtn">🔓 Abrir este sobre</button>
       <button id="lockBtn" class="danger">🔒 Cerrar este sobre</button>
     </div>
+<div class="panel">
+  <h2>📢 Mensaje para los dos calendarios</h2>
 
+  <p class="muted">
+    Este mensaje aparecerá en tu calendario y en el de tu amigo.
+    Solo tú puedes modificarlo.
+  </p>
+
+  <textarea
+    id="sharedMessageInput"
+    maxlength="1000"
+    placeholder="Escribe aquí tu mensaje..."
+  ></textarea>
+
+  <button id="saveSharedMessageBtn">
+    💌 Publicar mensaje
+  </button>
+
+  <p id="sharedMessageStatus" class="muted"></p>
+</div>
     <div class="panel">
       <h2>Estado de los 24 sobres</h2>
       <div id="doorList"></div>
@@ -212,6 +231,7 @@
     $("loginPanel").classList.add("hidden");
     $("adminPanel").classList.remove("hidden");
     await loadDoors();
+    await loadSharedMessage();
     return true;
   }
 
@@ -391,11 +411,57 @@
     const button = event.target.closest("[data-edit]");
     if (!button) return;
 
+  $("saveSharedMessageBtn").addEventListener(
+    "click",
+    saveSharedMessage
+);
+
     $("day").value = button.dataset.edit;
     loadSelectedDoor();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+// CARGAR MENSAJE COMPARTIDO
 
+async function loadSharedMessage() {
+    const { data, error } = await db
+        .from("shared_message")
+        .select("message")
+        .eq("id", 1)
+        .single();
+
+    if (error) {
+        $("sharedMessageStatus").textContent =
+            "Error cargando el mensaje: " + error.message;
+        return;
+    }
+
+    $("sharedMessageInput").value = data.message || "";
+}
+
+// GUARDAR MENSAJE COMPARTIDO
+
+async function saveSharedMessage() {
+    const message = $("sharedMessageInput").value;
+
+    $("sharedMessageStatus").textContent = "Publicando...";
+
+    const { error } = await db
+        .from("shared_message")
+        .update({
+            message: message,
+            updated_at: new Date().toISOString()
+        })
+        .eq("id", 1);
+
+    if (error) {
+        $("sharedMessageStatus").textContent =
+            "Error publicando: " + error.message;
+        return;
+    }
+
+    $("sharedMessageStatus").textContent =
+        "¡Mensaje publicado en los dos calendarios! ❤️";
+}
   checkAdmin();
 </script>
 </body>
