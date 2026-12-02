@@ -407,19 +407,20 @@
 
   $("day").addEventListener("change", loadSelectedDoor);
 
-  $("doorList").addEventListener("click", event => {
+$("doorList").addEventListener("click", event => {
     const button = event.target.closest("[data-edit]");
     if (!button) return;
-
-  $("saveSharedMessageBtn").addEventListener(
-    "click",
-    saveSharedMessage
-);
 
     $("day").value = button.dataset.edit;
     loadSelectedDoor();
     window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+});
+
+// BOTÓN PARA PUBLICAR EL MENSAJE COMPARTIDO
+$("saveSharedMessageBtn").addEventListener(
+    "click",
+    saveSharedMessage
+);
 // CARGAR MENSAJE COMPARTIDO
 
 async function loadSharedMessage() {
