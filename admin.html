@@ -7,16 +7,19 @@
   <title>Panel privado ❤️</title>
   <link rel="icon" type="image/jpg" href="index.jpg">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     .site-logo {
-    display: block;
-    width: 110px;
-    height: 110px;
-    object-fit: contain;
-    margin: 0 auto 12px;
-    filter: drop-shadow(0 4px 10px #00000070);
+      display: block;
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      filter: drop-shadow(0 4px 10px #00000070);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       padding: 24px 14px;
@@ -25,9 +28,12 @@
       background: linear-gradient(145deg, #350711, #710d25, #26050d);
       font-family: Arial, sans-serif;
     }
+
     main { max-width: 760px; margin: auto; }
+
     h1, h2 { color: #ffd5dc; }
     h1 { text-align: center; }
+
     .panel {
       background: #ffffff12;
       border: 1px solid #ffffff30;
@@ -35,6 +41,7 @@
       padding: 20px;
       margin: 18px 0;
     }
+
     input, textarea, select, button {
       width: 100%;
       padding: 12px;
@@ -43,21 +50,29 @@
       border-radius: 10px;
       font: inherit;
     }
+
     input, textarea, select {
       color: #35101a;
       background: #fff5f6;
     }
-    textarea { min-height: 120px; resize: vertical; }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
     button {
       color: #fff;
       background: #a91e42;
       font-weight: bold;
       cursor: pointer;
     }
+
     button:hover { background: #c52b53; }
     button.secondary { background: #65303e; }
     button.danger { background: #70202b; }
     .hidden { display: none; }
+
     .door {
       display: flex;
       align-items: center;
@@ -68,18 +83,27 @@
       border-radius: 12px;
       background: #ffffff12;
     }
-    .door button { width: auto; min-width: 90px; margin: 0; }
+
+    .door button {
+      width: auto;
+      min-width: 90px;
+      margin: 0;
+    }
+
     .muted { color: #e9b9c3; font-size: .9rem; }
     #status { white-space: pre-wrap; }
+
     @media (max-width: 480px) {
       .door { flex-wrap: wrap; }
       .door button { flex: 1; }
     }
   </style>
 </head>
+
 <body>
 <main>
   <h1>🔐 Panel de MINIÑA ❤️</h1>
+
   <p style="text-align:center" class="muted">
     Desde aquí puedes preparar y abrir sus sorpresas.
   </p>
@@ -92,6 +116,7 @@
   </section>
 
   <section id="adminPanel" class="hidden">
+
     <div class="panel">
       <h2>Editar un sobre 💌</h2>
 
@@ -106,17 +131,22 @@
 
       <label for="file">Archivo opcional:</label>
       <input id="file" type="file" accept="image/*,.gif,audio/*,video/*,.pdf">
-      <p class="muted">Puedes subir imágenes, audios, vídeos, GIF's o PDF.</p>
+
+      <p class="muted">
+        Puedes subir imágenes, audios, vídeos, GIF's o PDF.
+      </p>
 
       <hr style="border-color:#ffffff30; margin:22px 0;">
 
       <h2>🎵 Canción de Spotify</h2>
+
       <label for="spotify">Enlace de Spotify:</label>
       <input
         id="spotify"
         type="url"
         placeholder="https://open.spotify.com/track/..."
       >
+
       <p class="muted">
         Pega el enlace de una canción, álbum o lista de Spotify.
         Déjalo vacío si no quieres música en este día.
@@ -125,55 +155,67 @@
       <button id="saveBtn">💾 Guardar cambios</button>
       <button id="unlockBtn">🔓 Abrir este sobre</button>
       <button id="lockBtn" class="danger">🔒 Cerrar este sobre</button>
+
       <hr style="border-color:#ffffff30; margin:22px 0;">
 
-<h2>❤️ Corazón animado</h2>
+      <h2>❤️ Corazón animado</h2>
 
-<p class="muted">
-  Configura un mensaje especial que aparecerá dentro de un corazón
-  giratorio en el día seleccionado.
-</p>
+      <p class="muted">
+        Escribe las razones que aparecerán en el corazón.
+        Pon cada razón en una línea distinta. Se mostrarán cuatro
+        filas de frases que se desplazan continuamente de izquierda
+        a derecha.
+      </p>
 
-<label for="heartMessage">Mensaje del corazón:</label>
-<textarea
-    id="heartMessage"
-    maxlength="500"
-    placeholder="Escribe aquí tu mensaje especial..."
-></textarea>
+      <label for="heartMessage">Razones del corazón:</label>
 
-<label style="display:flex; align-items:center; gap:10px;">
-    <input
-        type="checkbox"
-        id="heartActive"
-        style="width:20px; height:20px; margin:0;"
-    >
-    Mostrar corazón en este día
-</label>
+      <textarea
+        id="heartMessage"
+        maxlength="30000"
+        placeholder="Porque me haces feliz&#10;Porque tu sonrisa ilumina mis días&#10;Porque eres mi persona favorita..."
+        style="min-height:260px;"
+      ></textarea>
 
-<button id="saveHeartBtn">❤️ Guardar corazón</button>
+      <p class="muted">
+        Puedes introducir hasta 30.000 caracteres. Separa cada razón
+        con un salto de línea.
+      </p>
 
-<p id="heartStatus" class="muted"></p>
+      <label style="display:flex; align-items:center; gap:10px;">
+        <input
+          type="checkbox"
+          id="heartActive"
+          style="width:20px; height:20px; margin:0;"
+        >
+        Mostrar corazón en este día
+      </label>
+
+      <button id="saveHeartBtn">❤️ Guardar corazón</button>
+
+      <p id="heartStatus" class="muted"></p>
     </div>
-<div class="panel">
-  <h2>📢 Mensaje para los dos calendarios</h2>
 
-  <p class="muted">
-    Este mensaje aparecerá en tu calendario y en el de tu amigo.
-    Solo tú puedes modificarlo.
-  </p>
+    <div class="panel">
+      <h2>📢 Mensaje para los dos calendarios</h2>
 
-  <textarea
-    id="sharedMessageInput"
-    maxlength="1000"
-    placeholder="Escribe aquí tu mensaje..."
-  ></textarea>
+      <p class="muted">
+        Este mensaje aparecerá en tu calendario y en el de tu amigo.
+        Solo tú puedes modificarlo.
+      </p>
 
-  <button id="saveSharedMessageBtn">
-    💌 Publicar mensaje
-  </button>
+      <textarea
+        id="sharedMessageInput"
+        maxlength="1000"
+        placeholder="Escribe aquí tu mensaje..."
+      ></textarea>
 
-  <p id="sharedMessageStatus" class="muted"></p>
-</div>
+      <button id="saveSharedMessageBtn">
+        💌 Publicar mensaje
+      </button>
+
+      <p id="sharedMessageStatus" class="muted"></p>
+    </div>
+
     <div class="panel">
       <h2>Estado de los 24 sobres</h2>
       <div id="doorList"></div>
@@ -186,380 +228,413 @@
 </main>
 
 <script>
-  const SUPABASE_URL = "https://kthbliplpneullujlfgl.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_hSvriaiXaQCYyGU8pzeqZQ_oaCGB4n0";
+const SUPABASE_URL = "https://kthbliplpneullujlfgl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_hSvriaiXaQCYyGU8pzeqZQ_oaCGB4n0";
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const $ = id => document.getElementById(id);
-  let doors = [];
+const $ = id => document.getElementById(id);
+let doors = [];
 
-  function status(message) {
-    $("status").textContent = message;
+function status(message) {
+  $("status").textContent = message;
+}
+
+function selectedDay() {
+  return Number($("day").value);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+// COMPROBAR Y NORMALIZAR ENLACES DE SPOTIFY
+function normalizeSpotifyLink(value) {
+  if (!value) return null;
+
+  let url;
+
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
   }
 
-  function selectedDay() {
-    return Number($("day").value);
+  if (url.hostname !== "open.spotify.com") {
+    return false;
   }
 
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
+  const match = url.pathname.match(
+    /^\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)\/?$/
+  );
+
+  if (!match) return false;
+
+  return `https://open.spotify.com/${match[1]}/${match[2]}`;
+}
+
+// COMPROBAR ADMINISTRADOR
+async function checkAdmin() {
+  const { data: { session } } = await db.auth.getSession();
+
+  if (!session) {
+    $("loginPanel").classList.remove("hidden");
+    $("adminPanel").classList.add("hidden");
+    return false;
   }
 
-  // COMPROBAR Y NORMALIZAR ENLACES DE SPOTIFY
-  function normalizeSpotifyLink(value) {
-    if (!value) return null;
+  const { data, error } = await db.rpc("is_admin");
 
-    let url;
-
-    try {
-      url = new URL(value);
-    } catch {
-      return false;
-    }
-
-    if (url.hostname !== "open.spotify.com") {
-      return false;
-    }
-
-    const match = url.pathname.match(
-      /^\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)\/?$/
-    );
-
-    if (!match) return false;
-
-    return `https://open.spotify.com/${match[1]}/${match[2]}`;
+  if (error || data !== true) {
+    await db.auth.signOut();
+    $("loginPanel").classList.remove("hidden");
+    $("adminPanel").classList.add("hidden");
+    status("Esta cuenta no tiene permisos de administrador.");
+    return false;
   }
 
-  async function checkAdmin() {
-    const { data: { session } } = await db.auth.getSession();
+  $("loginPanel").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");
 
-    if (!session) {
-      $("loginPanel").classList.remove("hidden");
-      $("adminPanel").classList.add("hidden");
-      return false;
-    }
+  await loadDoors();
+  await loadSharedMessage();
 
-    const { data, error } = await db.rpc("is_admin");
+  return true;
+}
 
-    if (error || data !== true) {
-      await db.auth.signOut();
-      $("loginPanel").classList.remove("hidden");
-      $("adminPanel").classList.add("hidden");
-      status("Esta cuenta no tiene permisos de administrador.");
-      return false;
-    }
+// INICIAR SESIÓN
+async function login() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
-    $("loginPanel").classList.add("hidden");
-    $("adminPanel").classList.remove("hidden");
-    await loadDoors();
-    await loadSharedMessage();
-    return true;
+  status("Iniciando sesión...");
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    status("No se pudo iniciar sesión: " + error.message);
+    return;
   }
 
-  async function login() {
-    const email = $("email").value.trim();
-    const password = $("password").value;
+  status("Comprobando permisos...");
+  await checkAdmin();
+}
 
-    status("Iniciando sesión...");
+// CARGAR SOBRES
+async function loadDoors() {
+  status("Cargando sobres...");
 
-    const { error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
+  const { data, error } = await db
+    .from("doors")
+    .select("*")
+    .order("day");
 
-    if (error) {
-      status("No se pudo iniciar sesión: " + error.message);
-      return;
-    }
-
-    status("Comprobando permisos...");
-    await checkAdmin();
+  if (error) {
+    status("Error cargando los sobres: " + error.message);
+    return;
   }
 
-  async function loadDoors() {
-    status("Cargando sobres...");
+  doors = data || [];
 
-    const { data, error } = await db
-      .from("doors")
-      .select("*")
-      .order("day");
+  $("day").innerHTML = doors.map(door =>
+    `<option value="${door.day}">Día ${door.day}</option>`
+  ).join("");
 
-    if (error) {
-      status("Error cargando los sobres: " + error.message);
-      return;
-    }
+  renderDoors();
 
-    doors = data || [];
-
-    $("day").innerHTML = doors.map(door =>
-      `<option value="${door.day}">Día ${door.day}</option>`
-    ).join("");
-
-    renderDoors();
-
-    if (doors.length) {
-      loadSelectedDoor();
-      status("Panel listo ❤️");
-    }
+  if (doors.length) {
+    loadSelectedDoor();
+    status("Panel listo ❤️");
   }
+}
 
-  function renderDoors() {
-    $("doorList").innerHTML = doors.map(door => `
-      <div class="door">
-        <span>
-          <strong>Día ${door.day}</strong> —
-          ${door.unlocked ? "🔓 Abierto" : "🔒 Cerrado"}
-          ${door.spotify_url ? " · 🎵 Con música" : ""}
-          <br>
-          <span class="muted">${escapeHtml(door.title || "Sin título")}</span>
-        </span>
-        <button class="secondary" data-edit="${door.day}">Editar</button>
-      </div>
-    `).join("");
-  }
+// MOSTRAR ESTADO DE LOS SOBRES
+function renderDoors() {
+  $("doorList").innerHTML = doors.map(door => `
+    <div class="door">
+      <span>
+        <strong>Día ${door.day}</strong> —
+        ${door.unlocked ? "🔓 Abierto" : "🔒 Cerrado"}
+        ${door.spotify_url ? " · 🎵 Con música" : ""}
+        <br>
+        <span class="muted">${escapeHtml(door.title || "Sin título")}</span>
+      </span>
+      <button class="secondary" data-edit="${door.day}">Editar</button>
+    </div>
+  `).join("");
+}
 
-  function loadSelectedDoor() {
-    const door = doors.find(item => item.day === selectedDay());
-    if (!door) return;
+// CARGAR SOBRE SELECCIONADO
+function loadSelectedDoor() {
+  const door = doors.find(item => item.day === selectedDay());
+  if (!door) return;
 
-    $("title").value = door.title || "";
-    $("content").value = door.content || "";
-    $("spotify").value = door.spotify_url || "";
-    $("file").value = "";
-    loadSelectedHeart();
-  }
-  // CARGAR CONFIGURACIÓN DEL CORAZÓN
+  $("title").value = door.title || "";
+  $("content").value = door.content || "";
+  $("spotify").value = door.spotify_url || "";
+  $("file").value = "";
 
+  loadSelectedHeart();
+}
+
+// CARGAR CONFIGURACIÓN DEL CORAZÓN
 async function loadSelectedHeart() {
-    const day = selectedDay();
+  const day = selectedDay();
 
-    $("heartMessage").value = "";
-    $("heartActive").checked = false;
-    $("heartStatus").textContent = "Cargando corazón...";
+  $("heartMessage").value = "";
+  $("heartActive").checked = false;
+  $("heartStatus").textContent = "Cargando corazón...";
 
-    const { data, error } = await db
-        .from("heart_messages")
-        .select("*")
-        .eq("day", day)
-        .maybeSingle();
+  const { data, error } = await db
+    .from("heart_messages")
+    .select("*")
+    .eq("day", day)
+    .maybeSingle();
 
-    if (error) {
-        $("heartStatus").textContent =
-            "Error cargando el corazón: " + error.message;
-        return;
-    }
-
-    if (data) {
-        $("heartMessage").value = data.message || "";
-        $("heartActive").checked = data.active;
-    }
-
+  if (error) {
     $("heartStatus").textContent =
-        data ? "Configuración cargada ❤️" : "Este día todavía no tiene corazón.";
+      "Error cargando el corazón: " + error.message;
+    return;
+  }
+
+  if (data) {
+    $("heartMessage").value = data.message || "";
+    $("heartActive").checked = data.active;
+  }
+
+  $("heartStatus").textContent =
+    data
+      ? "Configuración cargada ❤️"
+      : "Este día todavía no tiene corazón.";
 }
 
 // GUARDAR CONFIGURACIÓN DEL CORAZÓN
-
 async function saveHeart() {
-    const day = selectedDay();
-    const message = $("heartMessage").value.trim();
-    const active = $("heartActive").checked;
+  const day = selectedDay();
+  const message = $("heartMessage").value.trim();
+  const active = $("heartActive").checked;
 
-    if (active && !message) {
-        $("heartStatus").textContent =
-            "Escribe un mensaje antes de activar el corazón.";
-        return;
-    }
-
-    $("heartStatus").textContent = "Guardando corazón...";
-
-    const { error } = await db
-        .from("heart_messages")
-        .upsert({
-            day: day,
-            message: message,
-            active: active
-        }, {
-            onConflict: "day"
-        });
-
-    if (error) {
-        $("heartStatus").textContent =
-            "Error guardando: " + error.message;
-        return;
-    }
-
+  if (active && !message) {
     $("heartStatus").textContent =
-        active
-            ? `¡Corazón del día ${day} guardado! ❤️`
-            : `Corazón del día ${day} desactivado.`;
+      "Escribe al menos una razón antes de activar el corazón.";
+    return;
+  }
+
+  if (message.length > 30000) {
+    $("heartStatus").textContent =
+      "El mensaje supera el límite de 30.000 caracteres.";
+    return;
+  }
+
+  $("heartStatus").textContent = "Guardando corazón...";
+
+  const { error } = await db
+    .from("heart_messages")
+    .upsert({
+      day: day,
+      message: message,
+      active: active
+    }, {
+      onConflict: "day"
+    });
+
+  if (error) {
+    $("heartStatus").textContent =
+      "Error guardando: " + error.message;
+    return;
+  }
+
+  $("heartStatus").textContent =
+    active
+      ? `¡Corazón del día ${day} guardado! ❤️`
+      : `Corazón del día ${day} desactivado.`;
 }
 
-  async function saveDoor() {
-    const day = selectedDay();
-    const title = $("title").value.trim();
-    const content = $("content").value.trim();
-    const spotifyInput = $("spotify").value.trim();
-    const file = $("file").files[0];
+// GUARDAR SOBRE
+async function saveDoor() {
+  const day = selectedDay();
+  const title = $("title").value.trim();
+  const content = $("content").value.trim();
+  const spotifyInput = $("spotify").value.trim();
+  const file = $("file").files[0];
 
-    const spotifyUrl = normalizeSpotifyLink(spotifyInput);
+  const spotifyUrl = normalizeSpotifyLink(spotifyInput);
 
-    if (spotifyInput && !spotifyUrl) {
-      status("Ese enlace no parece válido. Pega un enlace de Spotify.");
-      return;
-    }
-
-    status("Guardando...");
-
-    const changes = {
-      title,
-      content,
-      spotify_url: spotifyUrl
-    };
-
-    if (file) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = `${day}/${Date.now()}_${safeName}`;
-
-      const { error: uploadError } = await db
-        .storage
-        .from("surprises")
-        .upload(path, file, { upsert: false });
-
-      if (uploadError) {
-        status("Error subiendo el archivo: " + uploadError.message);
-        return;
-      }
-
-      changes.media_path = path;
-
-      if (file.type.startsWith("image/")) {
-        changes.media_type = "image";
-      } else if (file.type.startsWith("audio/")) {
-        changes.media_type = "audio";
-      } else if (file.type.startsWith("video/")) {
-        changes.media_type = "video";
-      } else {
-        changes.media_type = "file";
-      }
-    }
-
-    const { error } = await db
-      .from("doors")
-      .update(changes)
-      .eq("day", day);
-
-    if (error) {
-      status("Error guardando los cambios: " + error.message);
-      return;
-    }
-
-    status("¡Cambios guardados! ❤️");
-    await loadDoors();
-    $("day").value = String(day);
-    loadSelectedDoor();
+  if (spotifyInput && !spotifyUrl) {
+    status("Ese enlace no parece válido. Pega un enlace de Spotify.");
+    return;
   }
 
-  async function setUnlocked(unlocked) {
-    const day = selectedDay();
+  status("Guardando...");
 
-    status(unlocked ? "Abriendo sobre..." : "Cerrando sobre...");
+  const changes = {
+    title,
+    content,
+    spotify_url: spotifyUrl
+  };
 
-    const { error } = await db
-      .from("doors")
-      .update({ unlocked })
-      .eq("day", day);
+  if (file) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${day}/${Date.now()}_${safeName}`;
 
-    if (error) {
-      status("Error: " + error.message);
+    const { error: uploadError } = await db
+      .storage
+      .from("surprises")
+      .upload(path, file, { upsert: false });
+
+    if (uploadError) {
+      status("Error subiendo el archivo: " + uploadError.message);
       return;
     }
 
-    status(unlocked ? `¡Día ${day} desbloqueado! ❤️` : `Día ${day} cerrado.`);
-    await loadDoors();
-    $("day").value = String(day);
-    loadSelectedDoor();
+    changes.media_path = path;
+
+    if (file.type.startsWith("image/")) {
+      changes.media_type = "image";
+    } else if (file.type.startsWith("audio/")) {
+      changes.media_type = "audio";
+    } else if (file.type.startsWith("video/")) {
+      changes.media_type = "video";
+    } else {
+      changes.media_type = "file";
+    }
   }
 
-  $("loginBtn").addEventListener("click", login);
-  $("saveBtn").addEventListener("click", saveDoor);
-  $("saveHeartBtn").addEventListener("click", saveHeart);
-  $("unlockBtn").addEventListener("click", () => setUnlocked(true));
-  $("lockBtn").addEventListener("click", () => setUnlocked(false));
+  const { error } = await db
+    .from("doors")
+    .update(changes)
+    .eq("day", day);
 
-  $("logoutBtn").addEventListener("click", async () => {
-    await db.auth.signOut();
-    $("adminPanel").classList.add("hidden");
-    $("loginPanel").classList.remove("hidden");
-    status("Sesión cerrada.");
-  });
+  if (error) {
+    status("Error guardando los cambios: " + error.message);
+    return;
+  }
 
-  $("day").addEventListener("change", loadSelectedDoor);
+  status("¡Cambios guardados! ❤️");
 
-$("doorList").addEventListener("click", event => {
-    const button = event.target.closest("[data-edit]");
-    if (!button) return;
+  await loadDoors();
 
-    $("day").value = button.dataset.edit;
-    loadSelectedDoor();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-});
+  $("day").value = String(day);
+  loadSelectedDoor();
+}
 
-// BOTÓN PARA PUBLICAR EL MENSAJE COMPARTIDO
-$("saveSharedMessageBtn").addEventListener(
-    "click",
-    saveSharedMessage
-);
+// ABRIR O CERRAR SOBRE
+async function setUnlocked(unlocked) {
+  const day = selectedDay();
+
+  status(unlocked ? "Abriendo sobre..." : "Cerrando sobre...");
+
+  const { error } = await db
+    .from("doors")
+    .update({ unlocked })
+    .eq("day", day);
+
+  if (error) {
+    status("Error: " + error.message);
+    return;
+  }
+
+  status(
+    unlocked
+      ? `¡Día ${day} desbloqueado! ❤️`
+      : `Día ${day} cerrado.`
+  );
+
+  await loadDoors();
+
+  $("day").value = String(day);
+  loadSelectedDoor();
+}
+
 // CARGAR MENSAJE COMPARTIDO
-
 async function loadSharedMessage() {
-    const { data, error } = await db
-        .from("shared_message")
-        .select("message")
-        .eq("id", 1)
-        .single();
+  const { data, error } = await db
+    .from("shared_message")
+    .select("message")
+    .eq("id", 1)
+    .single();
 
-    if (error) {
-        $("sharedMessageStatus").textContent =
-            "Error cargando el mensaje: " + error.message;
-        return;
-    }
+  if (error) {
+    $("sharedMessageStatus").textContent =
+      "Error cargando el mensaje: " + error.message;
+    return;
+  }
 
-    $("sharedMessageInput").value = data.message || "";
+  $("sharedMessageInput").value = data.message || "";
 }
 
 // GUARDAR MENSAJE COMPARTIDO
-
 async function saveSharedMessage() {
-    const message = $("sharedMessageInput").value;
+  const message = $("sharedMessageInput").value;
 
-    $("sharedMessageStatus").textContent = "Publicando...";
+  $("sharedMessageStatus").textContent = "Publicando...";
 
-    const { error } = await db
-        .from("shared_message")
-        .update({
-            message: message,
-            updated_at: new Date().toISOString()
-        })
-        .eq("id", 1);
+  const { error } = await db
+    .from("shared_message")
+    .update({
+      message: message,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", 1);
 
-    if (error) {
-        $("sharedMessageStatus").textContent =
-            "Error publicando: " + error.message;
-        return;
-    }
-
+  if (error) {
     $("sharedMessageStatus").textContent =
-        "¡Mensaje publicado en los dos calendarios! ❤️";
+      "Error publicando: " + error.message;
+    return;
+  }
+
+  $("sharedMessageStatus").textContent =
+    "¡Mensaje publicado en los dos calendarios! ❤️";
 }
-  checkAdmin();
+
+// EVENTOS
+$("loginBtn").addEventListener("click", login);
+$("saveBtn").addEventListener("click", saveDoor);
+$("saveHeartBtn").addEventListener("click", saveHeart);
+
+$("unlockBtn").addEventListener("click", () => setUnlocked(true));
+$("lockBtn").addEventListener("click", () => setUnlocked(false));
+
+$("logoutBtn").addEventListener("click", async () => {
+  await db.auth.signOut();
+
+  $("adminPanel").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+
+  status("Sesión cerrada.");
+});
+
+$("day").addEventListener("change", loadSelectedDoor);
+
+$("doorList").addEventListener("click", event => {
+  const button = event.target.closest("[data-edit]");
+  if (!button) return;
+
+  $("day").value = button.dataset.edit;
+  loadSelectedDoor();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+});
+
+$("saveSharedMessageBtn").addEventListener(
+  "click",
+  saveSharedMessage
+);
+
+// INICIAR PANEL
+checkAdmin();
 </script>
 </body>
 </html>
