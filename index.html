@@ -459,7 +459,51 @@ h1 {
     15% { opacity: 1; }
     100% { opacity: 0; transform: translateY(110vh) rotate(360deg) scale(1.2); }
 }
+/* CORAZÓN CON MENSAJE GIRATORIO */
 
+.day-heart {
+    width: 190px;
+    height: 175px;
+    position: relative;
+    margin: 25px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.day-heart::before {
+    content: "♥";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c62850;
+    font-size: 190px;
+    line-height: 1;
+    text-shadow: 0 5px 15px #25000980;
+}
+
+.day-heart-text {
+    position: relative;
+    z-index: 1;
+    width: 105px;
+    max-height: 100px;
+    overflow: hidden;
+    color: white;
+    font-family: Georgia, serif;
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    animation: rotateHeartText 12s linear infinite;
+}
+
+@keyframes rotateHeartText {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
 /* MÓVIL */
 
 @media (max-width: 550px) {
@@ -698,7 +742,33 @@ async function loadDoors() {
     doors = data || [];
     renderCalendar();
 }
+// CARGAR CORAZÓN DEL DÍA
 
+async function addDayHeart(day) {
+    const { data, error } = await db
+        .from("heart_messages")
+        .select("message, active")
+        .eq("day", day)
+        .eq("active", true)
+        .maybeSingle();
+
+    if (error) {
+        console.warn("No se pudo cargar el corazón:", error);
+        return;
+    }
+
+    if (!data || !data.message) return;
+
+    const heart = document.createElement("div");
+    heart.className = "day-heart";
+
+    const text = document.createElement("div");
+    text.className = "day-heart-text";
+    text.textContent = data.message;
+
+    heart.appendChild(text);
+    message.appendChild(heart);
+}
 // DIBUJAR CALENDARIO
 
 function renderCalendar() {
@@ -886,7 +956,8 @@ async function openDoor(day) {
     message.append(title, content);
 
     animateMessage();
-
+    // CORAZÓN ADICIONAL SI ESTÁ ACTIVADO PARA ESTE DÍA
+    await addDayHeart(day);
     if (day === 12 || day === 24) {
         celebrateDay24();
     }
