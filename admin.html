@@ -125,6 +125,34 @@
       <button id="saveBtn">💾 Guardar cambios</button>
       <button id="unlockBtn">🔓 Abrir este sobre</button>
       <button id="lockBtn" class="danger">🔒 Cerrar este sobre</button>
+      <hr style="border-color:#ffffff30; margin:22px 0;">
+
+<h2>❤️ Corazón animado</h2>
+
+<p class="muted">
+  Configura un mensaje especial que aparecerá dentro de un corazón
+  giratorio en el día seleccionado.
+</p>
+
+<label for="heartMessage">Mensaje del corazón:</label>
+<textarea
+    id="heartMessage"
+    maxlength="500"
+    placeholder="Escribe aquí tu mensaje especial..."
+></textarea>
+
+<label style="display:flex; align-items:center; gap:10px;">
+    <input
+        type="checkbox"
+        id="heartActive"
+        style="width:20px; height:20px; margin:0;"
+    >
+    Mostrar corazón en este día
+</label>
+
+<button id="saveHeartBtn">❤️ Guardar corazón</button>
+
+<p id="heartStatus" class="muted"></p>
     </div>
 <div class="panel">
   <h2>📢 Mensaje para los dos calendarios</h2>
@@ -305,7 +333,74 @@
     $("content").value = door.content || "";
     $("spotify").value = door.spotify_url || "";
     $("file").value = "";
+    loadSelectedHeart();
   }
+  // CARGAR CONFIGURACIÓN DEL CORAZÓN
+
+async function loadSelectedHeart() {
+    const day = selectedDay();
+
+    $("heartMessage").value = "";
+    $("heartActive").checked = false;
+    $("heartStatus").textContent = "Cargando corazón...";
+
+    const { data, error } = await db
+        .from("heart_messages")
+        .select("*")
+        .eq("day", day)
+        .maybeSingle();
+
+    if (error) {
+        $("heartStatus").textContent =
+            "Error cargando el corazón: " + error.message;
+        return;
+    }
+
+    if (data) {
+        $("heartMessage").value = data.message || "";
+        $("heartActive").checked = data.active;
+    }
+
+    $("heartStatus").textContent =
+        data ? "Configuración cargada ❤️" : "Este día todavía no tiene corazón.";
+}
+
+// GUARDAR CONFIGURACIÓN DEL CORAZÓN
+
+async function saveHeart() {
+    const day = selectedDay();
+    const message = $("heartMessage").value.trim();
+    const active = $("heartActive").checked;
+
+    if (active && !message) {
+        $("heartStatus").textContent =
+            "Escribe un mensaje antes de activar el corazón.";
+        return;
+    }
+
+    $("heartStatus").textContent = "Guardando corazón...";
+
+    const { error } = await db
+        .from("heart_messages")
+        .upsert({
+            day: day,
+            message: message,
+            active: active
+        }, {
+            onConflict: "day"
+        });
+
+    if (error) {
+        $("heartStatus").textContent =
+            "Error guardando: " + error.message;
+        return;
+    }
+
+    $("heartStatus").textContent =
+        active
+            ? `¡Corazón del día ${day} guardado! ❤️`
+            : `Corazón del día ${day} desactivado.`;
+}
 
   async function saveDoor() {
     const day = selectedDay();
@@ -395,6 +490,7 @@
 
   $("loginBtn").addEventListener("click", login);
   $("saveBtn").addEventListener("click", saveDoor);
+  $("saveHeartBtn").addEventListener("click", saveHeart);
   $("unlockBtn").addEventListener("click", () => setUnlocked(true));
   $("lockBtn").addEventListener("click", () => setUnlocked(false));
 
