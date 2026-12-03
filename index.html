@@ -445,150 +445,35 @@ h1 {
     100% { opacity: 0; transform: translateY(110vh) rotate(360deg) scale(1.2); }
 }
 
-/* CORAZÓN CON CUATRO FILAS DE RAZONES EN MOVIMIENTO */
+
+/* CORAZÓN 3D FORMADO POR PALABRAS */
 .day-heart {
-    width: 210px;
-    height: 190px;
+    width: min(100%, 310px);
+    height: 265px;
     position: relative;
-    margin: 25px auto;
+    margin: 28px auto;
     display: flex;
     align-items: center;
     justify-content: center;
+    perspective: 800px;
 }
 
-.day-heart::before {
-    content: "♥";
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #c62850;
-    font-size: 195px;
-    line-height: 1;
-    text-shadow: 0 5px 15px #25000980;
-}
-
-.day-heart-window {
-    position: relative;
-    z-index: 1;
-    width: 155px;
-    height: 112px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    -webkit-mask-image: linear-gradient(
-        to right,
-        transparent 0%,
-        black 12%,
-        black 88%,
-        transparent 100%
-    );
-    mask-image: linear-gradient(
-        to right,
-        transparent 0%,
-        black 12%,
-        black 88%,
-        transparent 100%
-    );
-}
-
-.day-heart-lane {
+.day-heart canvas {
+    display: block;
     width: 100%;
-    height: 28px;
-    flex: 0 0 28px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-}
-
-.day-heart-track {
-    display: flex;
-    width: max-content;
     height: 100%;
-    animation: heartFlowRight var(--duration) linear infinite;
-    will-change: transform;
-}
-
-.day-heart-track span {
-    width: 155px;
-    height: 28px;
-    flex: 0 0 155px;
-    padding: 2px 7px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    color: white;
-    font-family: Georgia, serif;
-    font-size: 8px;
-    line-height: 1.15;
-    text-align: center;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-}
-
-@keyframes heartFlowRight {
-    from { transform: translateX(-50%); }
-    to { transform: translateX(0); }
+    overflow: visible;
+    filter: drop-shadow(0 12px 12px #25000980);
 }
 
 /* MÓVIL */
 @media (max-width: 550px) {
-    body { padding: 20px 10px 35px; }
-
-    .calendar {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        grid-auto-rows: clamp(65px, 19vw, 90px);
-        gap: 7px;
-    }
-
-    .door { font-size: 18px; }
-
-    .message {
-        width: 96%;
-        padding: 17px;
-    }
-
-    .vinyl {
-        width: 165px;
-        height: 165px;
-    }
-
-    .vinyl-cover,
-    .vinyl-placeholder {
-        width: 67px;
-        height: 67px;
-    }
-
     .day-heart {
-        width: 200px;
-        height: 180px;
-    }
-
-    .day-heart::before {
-        font-size: 185px;
-    }
-
-    .day-heart-window {
-        width: 150px;
-        height: 108px;
-    }
-
-    .day-heart-lane {
-        height: 27px;
-        flex-basis: 27px;
-    }
-
-    .day-heart-track span {
-        width: 150px;
-        flex-basis: 150px;
-        height: 27px;
-        font-size: 7.5px;
+        width: min(100%, 290px);
+        height: 245px;
+        margin: 22px auto;
     }
 }
-
 /* MOVIMIENTO REDUCIDO */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -778,7 +663,7 @@ async function loadDoors() {
     renderCalendar();
 }
 
-// CARGAR CORAZÓN DEL DÍA
+// CORAZÓN 3D FORMADO POR LAS RAZONES
 async function addDayHeart(day) {
     const { data, error } = await db
         .from("heart_messages")
@@ -801,51 +686,226 @@ async function addDayHeart(day) {
 
     if (reasons.length === 0) return;
 
+    // CONTENEDOR
     const heart = document.createElement("div");
     heart.className = "day-heart";
-    heart.setAttribute("aria-label", "Razones por las que te quiero");
 
-    const windowBox = document.createElement("div");
-    windowBox.className = "day-heart-window";
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 780;
+    canvas.setAttribute(
+        "aria-label",
+        "Corazón formado por razones por las que te quiero"
+    );
 
-    // Cuatro filas independientes para mostrar varias razones a la vez
-    const laneCount = 4;
-    const lanes = Array.from({ length: laneCount }, () => []);
+    heart.appendChild(canvas);
+    message.appendChild(heart);
 
-    // Repartir las razones entre las cuatro filas
+    const ctx = canvas.getContext("2d");
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    // SILUETA DEL CORAZÓN
+    function heartPath(offsetX = 0, offsetY = 0) {
+        ctx.beginPath();
+        ctx.moveTo(450 + offsetX, 715 + offsetY);
+
+        ctx.bezierCurveTo(
+            360 + offsetX, 630 + offsetY,
+            75 + offsetX, 455 + offsetY,
+            75 + offsetX, 260 + offsetY
+        );
+
+        ctx.bezierCurveTo(
+            75 + offsetX, 70 + offsetY,
+            320 + offsetX, 30 + offsetY,
+            450 + offsetX, 185 + offsetY
+        );
+
+        ctx.bezierCurveTo(
+            580 + offsetX, 30 + offsetY,
+            825 + offsetX, 70 + offsetY,
+            825 + offsetX, 260 + offsetY
+        );
+
+        ctx.bezierCurveTo(
+            825 + offsetX, 455 + offsetY,
+            540 + offsetX, 630 + offsetY,
+            450 + offsetX, 715 + offsetY
+        );
+
+        ctx.closePath();
+    }
+
+    // REPARTIR LAS RAZONES EN FILAS
+    const laneCount = 15;
+    const lanes = Array.from(
+        { length: laneCount },
+        () => []
+    );
+
     reasons.forEach((reason, index) => {
         lanes[index % laneCount].push(reason);
     });
 
-    lanes.forEach((laneReasons, laneIndex) => {
-        if (laneReasons.length === 0) return;
+    // PREPARAR CADA FILA
+    const streams = lanes.map((lane, index) => {
+        const text = lane.join("     ♥     ");
 
-        const lane = document.createElement("div");
-        lane.className = "day-heart-lane";
-
-        const track = document.createElement("div");
-        track.className = "day-heart-track";
-
-        // Dos copias idénticas para que el movimiento sea continuo
-        [...laneReasons, ...laneReasons].forEach(reason => {
-            const span = document.createElement("span");
-            span.textContent = reason;
-            track.appendChild(span);
-        });
-
-        // Cada frase tarda aproximadamente 2,5 segundos en cruzar su fila
-        const duration = Math.max(12, laneReasons.length * 2.5);
-        track.style.setProperty("--duration", `${duration}s`);
-
-        // Pequeño desfase para que las filas no se muevan sincronizadas
-        track.style.animationDelay = `${laneIndex * -0.8}s`;
-
-        lane.appendChild(track);
-        windowBox.appendChild(lane);
+        return {
+            text: text || "♥",
+            width: 0,
+            offset: Math.random() * 1000,
+            speed: 35 + (index % 4) * 9,
+            y: 205 + index * 27
+        };
     });
 
-    heart.appendChild(windowBox);
-    message.appendChild(heart);
+    ctx.font = "bold 23px Georgia";
+
+    streams.forEach(stream => {
+        stream.width = ctx.measureText(stream.text).width + 120;
+    });
+
+    // DIBUJAR CORAZÓN
+    function drawHeart() {
+        ctx.clearRect(0, 0, W, H);
+
+        // PROFUNDIDAD 3D
+        for (let i = 9; i >= 1; i--) {
+            heartPath(0, i * 5);
+
+            ctx.fillStyle = `rgba(65, 0, 18, ${0.12 + i * 0.035})`;
+            ctx.fill();
+        }
+
+        // SOMBRA DEL CORAZÓN
+        ctx.save();
+        ctx.shadowColor = "#ff174455";
+        ctx.shadowBlur = 35;
+        ctx.shadowOffsetY = 12;
+
+        heartPath();
+
+        const baseGradient = ctx.createLinearGradient(
+            120, 80, 760, 700
+        );
+
+        baseGradient.addColorStop(0, "#ff8ba5");
+        baseGradient.addColorStop(0.35, "#d62d59");
+        baseGradient.addColorStop(0.7, "#a90e39");
+        baseGradient.addColorStop(1, "#650d20");
+
+        ctx.fillStyle = baseGradient;
+        ctx.fill();
+
+        ctx.restore();
+
+        // LAS LETRAS SE RECORTAN CON LA FORMA DEL CORAZÓN
+        ctx.save();
+
+        heartPath();
+        ctx.clip();
+
+        // BASE OSCURA PARA DAR VOLUMEN
+        const insideGradient = ctx.createLinearGradient(
+            150, 100, 750, 700
+        );
+
+        insideGradient.addColorStop(0, "#a51b42");
+        insideGradient.addColorStop(0.5, "#c52c53");
+        insideGradient.addColorStop(1, "#570b20");
+
+        ctx.fillStyle = insideGradient;
+        ctx.fillRect(0, 0, W, H);
+
+        // TEXTO EN MOVIMIENTO
+        ctx.font = "bold 23px Georgia";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        streams.forEach((stream, index) => {
+            const totalWidth = stream.width;
+
+            // Desplazamiento hacia la derecha
+            const offset = stream.offset % totalWidth;
+
+            let x = -totalWidth + offset;
+
+            const gradient = ctx.createLinearGradient(
+                0, stream.y - 15,
+                0, stream.y + 15
+            );
+
+            gradient.addColorStop(0, "#fff5e7");
+            gradient.addColorStop(0.5, "#ffe0e8");
+            gradient.addColorStop(1, "#f5b5c5");
+
+            ctx.fillStyle = gradient;
+
+            ctx.shadowColor = "#ffb5c9";
+            ctx.shadowBlur = 7;
+
+            // Repetir el texto para que el movimiento sea infinito
+            while (x < W) {
+                ctx.fillText(stream.text, x, stream.y);
+                x += totalWidth;
+            }
+        });
+
+        ctx.shadowBlur = 0;
+
+        // BRILLO SUPERIOR
+        const shine = ctx.createLinearGradient(
+            0, 60, 0, 370
+        );
+
+        shine.addColorStop(0, "rgba(255,255,255,0.22)");
+        shine.addColorStop(0.5, "rgba(255,255,255,0.04)");
+        shine.addColorStop(1, "rgba(255,255,255,0)");
+
+        heartPath();
+        ctx.fillStyle = shine;
+        ctx.fill();
+
+        ctx.restore();
+
+        // BORDE LUMINOSO
+        heartPath();
+
+        ctx.strokeStyle = "rgba(255,220,225,0.5)";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+    }
+
+    // ANIMACIÓN
+    let previousTime = 0;
+    let animationFrame;
+
+    function animate(time) {
+        if (!heart.isConnected) {
+            cancelAnimationFrame(animationFrame);
+            return;
+        }
+
+        const delta = previousTime
+            ? Math.min((time - previousTime) / 1000, 0.05)
+            : 0;
+
+        previousTime = time;
+
+        streams.forEach(stream => {
+            stream.offset += stream.speed * delta;
+        });
+
+        drawHeart();
+
+        animationFrame = requestAnimationFrame(animate);
+    }
+
+    drawHeart();
+    animationFrame = requestAnimationFrame(animate);
 }
 
 // DIBUJAR CALENDARIO
