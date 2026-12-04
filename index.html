@@ -456,11 +456,7 @@ h1 {
     display: block;
     width: 100%;
     height: 100%;
-    cursor: grab;
-    touch-action: pan-y; /* deslizar de lado gira, arriba/abajo hace scroll */
 }
-
-.day-heart canvas:active { cursor: grabbing; }
 
 /* ANIMACIÓN AL ABRIR UN SOBRE */
 .envelope-overlay {
@@ -951,37 +947,19 @@ async function addDayHeart(day, openId) {
             length: samples.length * step,
             step,
             offset: Math.random() * width,
-            speed: 0.05 + (index % 4) * 0.015
+            speed: 0.22 + (index % 4) * 0.04
         };
     });
 
-    // MOVIMIENTO (se balancea solo y se puede girar con el dedo o el ratón)
-    let angle = 0;
-    let dragX = null;
-
-    canvas.addEventListener("pointerdown", e => {
-        dragX = e.clientX;
-        canvas.setPointerCapture(e.pointerId);
-    });
-
-    canvas.addEventListener("pointermove", e => {
-        if (dragX === null) return;
-        const move = (e.clientX - dragX) * 0.015;
-        angle += move;
-        dragX = e.clientX;
-    });
-
-    ["pointerup", "pointercancel"].forEach(type =>
-        canvas.addEventListener(type, () => { dragX = null; })
-    );
-
+    // POSICIÓN FIJA: un poco ladeado para que se note el volumen
+    const ANGLE = -0.28;
     const TILT = 0.2;
     const CAMERA = 5.5;
     const SCALE = 305;
 
     function rotate([x, y, z]) {
-        const c = Math.cos(angle);
-        const s = Math.sin(angle);
+        const c = Math.cos(ANGLE);
+        const s = Math.sin(ANGLE);
         const x1 = x * c + z * s;
         const z1 = z * c - x * s;
 
@@ -992,22 +970,13 @@ async function addDayHeart(day, openId) {
         ];
     }
 
-    function project([x, y, z], beat) {
-        const k = SCALE * beat * CAMERA / (CAMERA - z);
+    function project([x, y, z]) {
+        const k = SCALE * CAMERA / (CAMERA - z);
         return [W / 2 + x * k, H / 2 - (y - 0.11) * k, z, k];
     }
 
-    // DIBUJAR CORAZÓN
-    function drawHeart(time) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, W, H);
-
-        // LATIDO
-        const t = (time / 1000) % 1.4;
-        const beat = 1 +
-            0.045 * Math.exp(-((t - 0.1) ** 2) / 0.004) +
-            0.03 * Math.exp(-((t - 0.35) ** 2) / 0.004);
-
+    // DIBUJAR EL CUERPO (una sola vez, porque no se mueve)
+    function drawBody(ctx) {
         // RESPLANDOR Y SOMBRA EN EL SUELO
         const glow = ctx.createRadialGradient(450, 380, 80, 450, 380, 400);
         glow.addColorStop(0, "rgba(255,120,150,0.35)");
@@ -1017,12 +986,12 @@ async function addDayHeart(day, openId) {
 
         ctx.fillStyle = "rgba(35,0,10,0.35)";
         ctx.beginPath();
-        ctx.ellipse(450, 765, 190 * beat, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(450, 765, 190, 22, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // CUERPO CON LUZ Y VOLUMEN
         const turned = vertices.map(v => ({
-            s: project(rotate(v.p), beat),
+            s: project(rotate(v.p)),
             n: rotate(v.n)
         }));
 
@@ -1058,7 +1027,19 @@ async function addDayHeart(day, openId) {
                 ctx.stroke();
             });
 
-        // FRASES PEGADAS A LA SUPERFICIE
+    }
+
+    const body = document.createElement("canvas");
+    body.width = W;
+    body.height = H;
+    drawBody(body.getContext("2d"));
+
+    // DIBUJAR LAS FRASES PEGADAS A LA SUPERFICIE
+    function drawHeart() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(body, 0, 0);
+
         ctx.font = text;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1081,7 +1062,7 @@ async function addDayHeart(day, openId) {
                     const facing = n[2] / (Math.hypot(...n) || 1);
                     if (facing < 0.12) continue;
 
-                    const [x, y, , k] = project(rotate(sample.p), beat);
+                    const [x, y, , k] = project(rotate(sample.p));
                     const dir = rotate(sample.t);
                     const unit = k * FONT_SIZE / 40;
 
@@ -1111,25 +1092,16 @@ async function addDayHeart(day, openId) {
 
         previousTime = time;
 
-        if (dragX === null) {
-            // Vuelve suavemente a su balanceo por el camino más corto
-            const target = 0.75 * Math.sin(time / 1600);
-            const difference = Math.atan2(
-                Math.sin(target - angle),
-                Math.cos(target - angle)
-            );
-            angle += difference * Math.min(1, delta * 2.5);
-        }
-
+        // Solo se mueven las letras, de izquierda a derecha
         rings.forEach(ring => {
             ring.offset += ring.speed * delta;
         });
 
-        drawHeart(time);
+        drawHeart();
         requestAnimationFrame(animate);
     }
 
-    drawHeart(0);
+    drawHeart();
     requestAnimationFrame(animate);
 }
 
