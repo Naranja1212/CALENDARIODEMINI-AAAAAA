@@ -583,6 +583,236 @@ h1 {
     }
 }
 
+/* MÁS ANIMACIONES: AVIÓN, BUZÓN, REGALO Y GLOBOS */
+.scene {
+    position: relative;
+    width: 260px;
+    height: 240px;
+}
+
+.scene div,
+.scene svg { position: absolute; }
+
+.scene .card {
+    width: 150px;
+    height: 100px;
+    left: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #fffaf3;
+    border: 2px solid #f9d99a;
+    color: #8b1c3a;
+    font: bold 22px Georgia, serif;
+    box-shadow: 0 10px 25px #12000580;
+}
+
+.scene .envelope-spark {
+    left: 50%;
+    top: 40%;
+    z-index: 6;
+    color: #ffd1dc;
+    opacity: 0;
+    text-shadow: 0 0 10px #ff9aaf;
+    animation: sparkOut .8s ease-out forwards;
+}
+
+/* Avión de papel */
+.plane {
+    left: 70px;
+    top: 20px;
+    width: 120px;
+    animation: planeFly 1.9s ease-in-out both;
+}
+
+.plane-card {
+    top: 105px;
+    opacity: 0;
+    animation: cardPop .5s 1s cubic-bezier(.2, 1.6, .4, 1) forwards;
+}
+
+@keyframes planeFly {
+    0% { transform: translate(-75vw, 120px) rotate(15deg); }
+    40% { transform: translate(40px, -30px) rotate(-20deg); }
+    55% { transform: translate(0, 0) rotate(0deg); }
+    70% { transform: translate(-10px, 8px) rotate(5deg); }
+    100% { transform: translate(80vw, -180px) rotate(-25deg); }
+}
+
+/* Buzón */
+.post {
+    left: 118px;
+    top: 150px;
+    width: 24px;
+    height: 90px;
+    background: #8a5a44;
+    border-radius: 3px;
+}
+
+.mailbox {
+    left: 60px;
+    top: 55px;
+    width: 140px;
+    height: 105px;
+    border-radius: 70px 70px 8px 8px;
+    background: linear-gradient(145deg, #ff8ba5, #c52c53);
+    box-shadow: 0 10px 25px #12000580;
+    animation: mailboxShake .5s ease;
+}
+
+.mail-hole {
+    left: 75px;
+    top: 80px;
+    width: 110px;
+    height: 70px;
+    border-radius: 55px 55px 6px 6px;
+    background: #410817;
+}
+
+.mail-door {
+    left: 75px;
+    top: 80px;
+    width: 110px;
+    height: 70px;
+    z-index: 2;
+    border-radius: 55px 55px 6px 6px;
+    background: #e85c7e;
+    border: 2px solid #f9d99a;
+    transform-origin: bottom;
+    animation: doorDown .45s .5s ease-in forwards;
+}
+
+.flag {
+    left: 200px;
+    top: 70px;
+    width: 8px;
+    height: 70px;
+    background: #f9d99a;
+    transform-origin: 4px 66px;
+    transform: rotate(100deg);
+    animation: flagUp .4s .25s cubic-bezier(.2, 1.8, .4, 1) forwards;
+}
+
+.flag::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 0;
+    width: 30px;
+    height: 20px;
+    background: #f9d99a;
+}
+
+.scene .mail-card {
+    top: 70px;
+    z-index: 3;
+    opacity: 0;
+    animation: mailOut .6s .85s cubic-bezier(.2, 1.4, .4, 1) forwards;
+}
+
+@keyframes mailboxShake {
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+}
+
+@keyframes doorDown { to { transform: rotateX(180deg); } }
+
+@keyframes flagUp { to { transform: rotate(0deg); } }
+
+@keyframes mailOut {
+    from { opacity: 0; transform: translateY(30px) scale(.2); }
+    to { opacity: 1; transform: translateY(0) scale(1.15); }
+}
+
+/* Caja de regalo */
+.gift { inset: 0; animation: giftShake .7s ease; }
+
+.gift-box {
+    left: 60px;
+    top: 130px;
+    width: 140px;
+    height: 100px;
+    z-index: 3;
+    border-radius: 4px 4px 12px 12px;
+    background:
+        linear-gradient(90deg, transparent 58px, #f9d99a 58px 82px, transparent 82px),
+        linear-gradient(145deg, #ff8ba5, #a90e39);
+    box-shadow: 0 10px 25px #12000580;
+}
+
+.gift-lid {
+    left: 50px;
+    top: 102px;
+    width: 160px;
+    height: 32px;
+    z-index: 4;
+    border-radius: 6px;
+    background:
+        linear-gradient(90deg, transparent 68px, #f9d99a 68px 92px, transparent 92px),
+        #d62d59;
+    animation: lidOff .8s .7s ease-out forwards;
+}
+
+.gift-lid::before {
+    content: "🎀";
+    position: absolute;
+    left: 56px;
+    top: -34px;
+    font-size: 36px;
+}
+
+.scene .gift-card {
+    top: 130px;
+    z-index: 2;
+    animation: giftUp .7s .85s cubic-bezier(.2, 1.4, .4, 1) forwards;
+}
+
+@keyframes giftShake {
+    20%, 60% { transform: rotate(-7deg); }
+    40%, 80% { transform: rotate(7deg); }
+}
+
+@keyframes lidOff { to { opacity: 0; transform: translate(110px, -130px) rotate(55deg); } }
+
+@keyframes giftUp { to { transform: translateY(-110px) scale(1.1); } }
+
+/* Globos */
+.balloons { inset: 0; animation: balloonsUp 2.2s cubic-bezier(.2, .7, .5, 1) both; }
+
+.scene .balloon {
+    font-size: 78px;
+    line-height: 1;
+    text-shadow: 0 6px 15px #12000560;
+}
+
+.balloon::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 68px;
+    width: 1px;
+    height: 70px;
+    background: #ffe4e8;
+    transform-origin: top;
+    transform: rotate(var(--tilt));
+}
+
+.balloon-card { top: 135px; }
+
+@keyframes balloonsUp {
+    0% { transform: translateY(75vh) rotate(-6deg); }
+    50% { transform: translateY(0) rotate(4deg); }
+    75% { transform: translateY(-12px) rotate(-3deg); }
+    100% { transform: translateY(-35px) rotate(0deg); }
+}
+
+/* Aparición de la carta */
+@keyframes cardPop {
+    from { opacity: 0; transform: scale(.2) rotate(-15deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
 /* MOVIMIENTO REDUCIDO */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -1190,26 +1420,95 @@ async function loadSharedMessage() {
     bubble.style.display = "block";
 }
 
-// ANIMACIÓN AL ABRIR EL SOBRE
-function playEnvelope(day) {
+// ANIMACIONES AL ABRIR LOS SOBRES
+// "burst" = cuándo salen los corazones, "duration" = cuánto dura (milisegundos)
+const openings = [
+    {
+        name: "sobre",
+        burst: 850,
+        duration: 1700,
+        html: day => `
+            <div class="envelope">
+                <div class="envelope-back"></div>
+                <div class="envelope-letter">Día ${day} ❤️</div>
+                <div class="envelope-front"></div>
+                <div class="envelope-flap"></div>
+                <div class="envelope-seal">♥</div>
+            </div>`
+    },
+    {
+        name: "avion",
+        burst: 1050,
+        duration: 2100,
+        html: day => `
+            <div class="scene">
+                <svg class="plane" viewBox="0 0 120 80" aria-hidden="true">
+                    <polygon points="0,30 120,0 50,48" fill="#fffaf3"/>
+                    <polygon points="50,48 120,0 85,75" fill="#ffd1dc"/>
+                    <polygon points="50,48 55,72 68,60" fill="#d9798e"/>
+                </svg>
+                <div class="card plane-card">Día ${day} ❤️</div>
+            </div>`
+    },
+    {
+        name: "buzon",
+        burst: 950,
+        duration: 2100,
+        html: day => `
+            <div class="scene">
+                <div class="post"></div>
+                <div class="flag"></div>
+                <div class="mailbox"></div>
+                <div class="mail-hole"></div>
+                <div class="mail-door"></div>
+                <div class="card mail-card">Día ${day} 💌</div>
+            </div>`
+    },
+    {
+        name: "regalo",
+        burst: 800,
+        duration: 2100,
+        html: day => `
+            <div class="scene">
+                <div class="gift">
+                    <div class="card gift-card">Día ${day} 🎁</div>
+                    <div class="gift-box"></div>
+                    <div class="gift-lid"></div>
+                </div>
+            </div>`
+    },
+    {
+        name: "globos",
+        burst: 1150,
+        duration: 2200,
+        html: day => `
+            <div class="scene">
+                <div class="balloons">
+                    <div class="balloon" style="left:25px; top:25px; --tilt:-35deg">🎈</div>
+                    <div class="balloon" style="left:155px; top:25px; --tilt:35deg">🎈</div>
+                    <div class="balloon" style="left:90px; top:0; --tilt:0deg">🎈</div>
+                    <div class="card balloon-card">Día ${day} ❤️</div>
+                </div>
+            </div>`
+    }
+];
+
+function playOpening(day) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         return Promise.resolve();
     }
 
+    // Cada día tiene su animación: se van turnando en orden
+    const opening = openings[Math.floor(Math.random() * openings.length)];
+
     const overlay = document.createElement("div");
     overlay.className = "envelope-overlay";
-    overlay.innerHTML = `
-        <div class="envelope">
-            <div class="envelope-back"></div>
-            <div class="envelope-letter">Día ${day} ❤️</div>
-            <div class="envelope-front"></div>
-            <div class="envelope-flap"></div>
-            <div class="envelope-seal">♥</div>
-        </div>`;
+    overlay.style.animationDuration = opening.duration + "ms";
+    overlay.innerHTML = opening.html(day);
 
-    const envelope = overlay.querySelector(".envelope");
+    const scene = overlay.firstElementChild;
 
-    // CORAZONCITOS QUE SALEN DEL SOBRE
+    // CORAZONCITOS QUE SALEN AL ABRIR
     for (let i = 0; i < 16; i++) {
         const spark = document.createElement("div");
         const direction = Math.PI * 2 * i / 16;
@@ -1218,10 +1517,11 @@ function playEnvelope(day) {
         spark.className = "envelope-spark";
         spark.textContent = "♥";
         spark.style.fontSize = (14 + Math.random() * 16) + "px";
+        spark.style.animationDelay = opening.burst + "ms";
         spark.style.setProperty("--x", Math.cos(direction) * distance + "px");
         spark.style.setProperty("--y", Math.sin(direction) * distance - 40 + "px");
 
-        envelope.appendChild(spark);
+        scene.appendChild(spark);
     }
 
     document.body.appendChild(overlay);
@@ -1230,7 +1530,7 @@ function playEnvelope(day) {
         setTimeout(() => {
             overlay.remove();
             resolve();
-        }, 1700);
+        }, opening.duration);
     });
 }
 
@@ -1257,7 +1557,7 @@ async function openDoor(day) {
         return;
     }
 
-    await playEnvelope(day);
+    await playOpening(day);
     if (openId !== currentOpen) return;
 
     message.innerHTML = "";
