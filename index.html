@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -448,32 +447,138 @@ h1 {
 
 /* CORAZÓN 3D FORMADO POR PALABRAS */
 .day-heart {
-    width: min(100%, 310px);
-    height: 265px;
-    position: relative;
-    margin: 28px auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 800px;
+    width: min(100%, 340px);
+    margin: 22px auto;
+    aspect-ratio: 900 / 800;
 }
 
 .day-heart canvas {
     display: block;
     width: 100%;
     height: 100%;
-    overflow: visible;
-    filter: drop-shadow(0 12px 12px #25000980);
+    cursor: grab;
+    touch-action: pan-y; /* deslizar de lado gira, arriba/abajo hace scroll */
 }
 
-/* MÓVIL */
-@media (max-width: 550px) {
-    .day-heart {
-        width: min(100%, 290px);
-        height: 245px;
-        margin: 22px auto;
+.day-heart canvas:active { cursor: grabbing; }
+
+/* ANIMACIÓN AL ABRIR UN SOBRE */
+.envelope-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #25000bcc;
+    animation: overlayFade 1.7s ease both;
+}
+
+.envelope {
+    position: relative;
+    width: 240px;
+    height: 160px;
+    perspective: 700px;
+    animation: envelopeIn .45s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+
+.envelope div { position: absolute; }
+
+.envelope-back {
+    inset: 0;
+    border-radius: 10px;
+    background: #d9798e;
+    box-shadow: 0 15px 35px #12000590;
+}
+
+.envelope-letter {
+    left: 14px;
+    right: 14px;
+    top: 14px;
+    height: 132px;
+    z-index: 2;
+    padding-top: 18px;
+    border-radius: 8px;
+    background: #fffaf3;
+    color: #8b1c3a;
+    font: bold 22px Georgia, serif;
+    animation: letterUp .65s .8s cubic-bezier(.2, 1.2, .4, 1) forwards;
+}
+
+.envelope-front {
+    inset: 0;
+    z-index: 3;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #ffd1dc, #ed9eaf);
+    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envelope-flap {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 95px;
+    z-index: 4;
+    background: linear-gradient(180deg, #ffe1e5, #f3a9ba);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    animation: flapOpen .45s .4s ease-in-out forwards;
+}
+
+.envelope .envelope-seal {
+    left: 50%;
+    top: 90px;
+    z-index: 5;
+    transform: translate(-50%, -50%);
+    color: #a52b49;
+    font-size: 42px;
+    text-shadow: 0 2px 6px #fff2c2;
+    animation: sealPop .4s .2s ease forwards;
+}
+
+.envelope .envelope-spark {
+    left: 50%;
+    top: 40%;
+    z-index: 6;
+    color: #ffd1dc;
+    opacity: 0;
+    text-shadow: 0 0 10px #ff9aaf;
+    animation: sparkOut .8s .85s ease-out forwards;
+}
+
+@keyframes overlayFade {
+    0% { opacity: 0; }
+    12%, 82% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes envelopeIn {
+    from { transform: scale(.3) rotate(-12deg); }
+    to { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes sealPop {
+    to { opacity: 0; transform: translate(-50%, -50%) scale(2); }
+}
+
+@keyframes flapOpen {
+    0% { transform: rotateX(0deg); z-index: 4; }
+    50% { z-index: 1; }
+    100% { transform: rotateX(180deg); z-index: 1; }
+}
+
+@keyframes letterUp {
+    to { transform: translateY(-88px); }
+}
+
+@keyframes sparkOut {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.3);
     }
 }
+
 /* MOVIMIENTO REDUCIDO */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -579,6 +684,7 @@ const message = document.getElementById("message");
 const celebration = document.getElementById("celebration");
 
 let doors = [];
+let currentOpen = 0; // evita que se mezclen dos sobres si se pulsan seguidos
 
 // CONTADOR
 function updateCounter() {
@@ -668,13 +774,54 @@ async function loadDoors() {
 }
 
 // CORAZÓN 3D FORMADO POR LAS RAZONES
-async function addDayHeart(day) {
+
+// Ecuación matemática de un corazón en 3D (negativo = dentro)
+function heartValue(x, y, z) {
+    const a = x * x + 2.25 * z * z + y * y - 1;
+    return a * a * a - x * x * y * y * y - 0.1125 * z * z * y * y * y;
+}
+
+// Busca la superficie partiendo de (0, y0, 0) en la dirección dada
+function heartSurface(y0, dx, dy, dz) {
+    const inside = r => heartValue(dx * r, y0 + dy * r, dz * r) <= 0;
+    let r = 1.8;
+
+    while (r > 0 && !inside(r)) r -= 0.03;
+    if (r <= 0) return null;
+
+    let low = r;
+    let high = r + 0.03;
+
+    for (let i = 0; i < 12; i++) {
+        const mid = (low + high) / 2;
+        if (inside(mid)) low = mid;
+        else high = mid;
+    }
+
+    return [dx * low, y0 + dy * low, dz * low];
+}
+
+// Hacia dónde "mira" la superficie en un punto (para las luces)
+function heartNormal([x, y, z]) {
+    const e = 0.0005;
+    const n = [
+        heartValue(x + e, y, z) - heartValue(x - e, y, z),
+        heartValue(x, y + e, z) - heartValue(x, y - e, z),
+        heartValue(x, y, z + e) - heartValue(x, y, z - e)
+    ];
+    const length = Math.hypot(...n) || 1;
+    return n.map(v => v / length);
+}
+
+async function addDayHeart(day, openId) {
     const { data, error } = await db
         .from("heart_messages")
         .select("message, active")
         .eq("day", day)
         .eq("active", true)
         .maybeSingle();
+
+    if (openId !== currentOpen) return;
 
     if (error) {
         console.warn("No se pudo cargar el corazón:", error);
@@ -696,202 +843,267 @@ async function addDayHeart(day) {
 
     const canvas = document.createElement("canvas");
     canvas.width = 900;
-    canvas.height = 780;
+    canvas.height = 800;
+    canvas.setAttribute("role", "img");
     canvas.setAttribute(
         "aria-label",
-        "Corazón formado por razones por las que te quiero"
+        "Corazón formado por razones por las que te quiero: " + reasons.join(". ")
     );
 
     heart.appendChild(canvas);
     message.appendChild(heart);
 
     const ctx = canvas.getContext("2d");
-
     const W = canvas.width;
     const H = canvas.height;
 
-    // SILUETA DEL CORAZÓN
-    function heartPath(offsetX = 0, offsetY = 0) {
-        ctx.beginPath();
-        ctx.moveTo(450 + offsetX, 715 + offsetY);
+    // MALLA DEL CUERPO DEL CORAZÓN
+    const STACKS = 40;
+    const SLICES = 60;
+    const vertices = [];
+    const faces = [];
 
-        ctx.bezierCurveTo(
-            360 + offsetX, 630 + offsetY,
-            75 + offsetX, 455 + offsetY,
-            75 + offsetX, 260 + offsetY
-        );
+    for (let i = 0; i <= STACKS; i++) {
+        const phi = Math.PI * i / STACKS;
 
-        ctx.bezierCurveTo(
-            75 + offsetX, 70 + offsetY,
-            320 + offsetX, 30 + offsetY,
-            450 + offsetX, 185 + offsetY
-        );
-
-        ctx.bezierCurveTo(
-            580 + offsetX, 30 + offsetY,
-            825 + offsetX, 70 + offsetY,
-            825 + offsetX, 260 + offsetY
-        );
-
-        ctx.bezierCurveTo(
-            825 + offsetX, 455 + offsetY,
-            540 + offsetX, 630 + offsetY,
-            450 + offsetX, 715 + offsetY
-        );
-
-        ctx.closePath();
+        for (let j = 0; j < SLICES; j++) {
+            const theta = 2 * Math.PI * j / SLICES;
+            const p = heartSurface(
+                0,
+                Math.sin(phi) * Math.cos(theta),
+                Math.cos(phi),
+                Math.sin(phi) * Math.sin(theta)
+            );
+            vertices.push({ p, n: heartNormal(p) });
+        }
     }
 
-    // REPARTIR LAS RAZONES EN FILAS
-    const laneCount = 15;
-    const lanes = Array.from(
-        { length: laneCount },
-        () => []
-    );
+    for (let i = 0; i < STACKS; i++) {
+        for (let j = 0; j < SLICES; j++) {
+            const next = (j + 1) % SLICES;
+            faces.push([
+                i * SLICES + j,
+                i * SLICES + next,
+                (i + 1) * SLICES + next,
+                (i + 1) * SLICES + j
+            ]);
+        }
+    }
 
-    reasons.forEach((reason, index) => {
-        lanes[index % laneCount].push(reason);
-    });
+    // ANILLOS DE TEXTO QUE RODEAN EL CORAZÓN
+    const ringCount = 17;
+    const FONT_SIZE = 0.105;
+    const text = "bold 40px Georgia";
+    ctx.font = text;
 
-    // PREPARAR CADA FILA
-    const streams = lanes.map((lane, index) => {
-        const text = lane.join("     ♥     ");
+    const rings = Array.from({ length: ringCount }, (_, index) => {
+        const y = 1.08 - index * (1.9 / (ringCount - 1));
+        const points = [];
+
+        for (let i = 0; i < 240; i++) {
+            const theta = Math.PI * 1.5 - 2 * Math.PI * i / 240;
+            const p = heartSurface(y, Math.cos(theta), 0, Math.sin(theta));
+            points.push(p && { p, n: heartNormal(p) });
+        }
+
+        // Muestras repartidas a la misma distancia sobre el anillo
+        const samples = [];
+        const step = 0.01;
+        let carry = 0;
+
+        points.forEach((a, i) => {
+            const b = points[(i + 1) % points.length];
+            if (!a || !b) return;
+
+            const d = b.p.map((v, k) => v - a.p[k]);
+            const length = Math.hypot(...d);
+            if (length > 0.3 || length === 0) return;
+
+            while (carry < length) {
+                const t = carry / length;
+                samples.push({
+                    p: a.p.map((v, k) => v + d[k] * t),
+                    n: a.n.map((v, k) => v + (b.n[k] - v) * t),
+                    t: d.map(v => v / length)
+                });
+                carry += step;
+            }
+            carry -= length;
+        });
+
+        // Si hay menos filas que razones, se reparten entre los anillos
+        let lane = reasons.filter((_, i) => i % ringCount === index);
+        if (lane.length === 0) lane = [reasons[index % reasons.length]];
+
+        const letters = [];
+        let width = 0;
+
+        for (const letter of lane.join("  ♥  ") + "  ♥  ") {
+            const w = ctx.measureText(letter).width / 40 * FONT_SIZE;
+            letters.push({ letter, at: width + w / 2 });
+            width += w;
+        }
 
         return {
-            text: text || "♥",
-            width: 0,
-            offset: Math.random() * 1000,
-            speed: 35 + (index % 4) * 9,
-            y: 205 + index * 27
+            samples,
+            letters,
+            width,
+            length: samples.length * step,
+            step,
+            offset: Math.random() * width,
+            speed: 0.05 + (index % 4) * 0.015
         };
     });
 
-    ctx.font = "bold 23px Georgia";
+    // MOVIMIENTO (se balancea solo y se puede girar con el dedo o el ratón)
+    let angle = 0;
+    let dragX = null;
 
-    streams.forEach(stream => {
-        stream.width = ctx.measureText(stream.text).width + 120;
+    canvas.addEventListener("pointerdown", e => {
+        dragX = e.clientX;
+        canvas.setPointerCapture(e.pointerId);
     });
 
+    canvas.addEventListener("pointermove", e => {
+        if (dragX === null) return;
+        const move = (e.clientX - dragX) * 0.015;
+        angle += move;
+        dragX = e.clientX;
+    });
+
+    ["pointerup", "pointercancel"].forEach(type =>
+        canvas.addEventListener(type, () => { dragX = null; })
+    );
+
+    const TILT = 0.2;
+    const CAMERA = 5.5;
+    const SCALE = 305;
+
+    function rotate([x, y, z]) {
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+        const x1 = x * c + z * s;
+        const z1 = z * c - x * s;
+
+        return [
+            x1,
+            y * Math.cos(TILT) - z1 * Math.sin(TILT),
+            y * Math.sin(TILT) + z1 * Math.cos(TILT)
+        ];
+    }
+
+    function project([x, y, z], beat) {
+        const k = SCALE * beat * CAMERA / (CAMERA - z);
+        return [W / 2 + x * k, H / 2 - (y - 0.11) * k, z, k];
+    }
+
     // DIBUJAR CORAZÓN
-    function drawHeart() {
+    function drawHeart(time) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, W, H);
 
-        // PROFUNDIDAD 3D
-        for (let i = 9; i >= 1; i--) {
-            heartPath(0, i * 5);
+        // LATIDO
+        const t = (time / 1000) % 1.4;
+        const beat = 1 +
+            0.045 * Math.exp(-((t - 0.1) ** 2) / 0.004) +
+            0.03 * Math.exp(-((t - 0.35) ** 2) / 0.004);
 
-            ctx.fillStyle = `rgba(65, 0, 18, ${0.12 + i * 0.035})`;
-            ctx.fill();
-        }
-
-        // SOMBRA DEL CORAZÓN
-        ctx.save();
-        ctx.shadowColor = "#ff174455";
-        ctx.shadowBlur = 35;
-        ctx.shadowOffsetY = 12;
-
-        heartPath();
-
-        const baseGradient = ctx.createLinearGradient(
-            120, 80, 760, 700
-        );
-
-        baseGradient.addColorStop(0, "#ff8ba5");
-        baseGradient.addColorStop(0.35, "#d62d59");
-        baseGradient.addColorStop(0.7, "#a90e39");
-        baseGradient.addColorStop(1, "#650d20");
-
-        ctx.fillStyle = baseGradient;
-        ctx.fill();
-
-        ctx.restore();
-
-        // LAS LETRAS SE RECORTAN CON LA FORMA DEL CORAZÓN
-        ctx.save();
-
-        heartPath();
-        ctx.clip();
-
-        // BASE OSCURA PARA DAR VOLUMEN
-        const insideGradient = ctx.createLinearGradient(
-            150, 100, 750, 700
-        );
-
-        insideGradient.addColorStop(0, "#a51b42");
-        insideGradient.addColorStop(0.5, "#c52c53");
-        insideGradient.addColorStop(1, "#570b20");
-
-        ctx.fillStyle = insideGradient;
+        // RESPLANDOR Y SOMBRA EN EL SUELO
+        const glow = ctx.createRadialGradient(450, 380, 80, 450, 380, 400);
+        glow.addColorStop(0, "rgba(255,120,150,0.35)");
+        glow.addColorStop(1, "rgba(255,120,150,0)");
+        ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, H);
 
-        // TEXTO EN MOVIMIENTO
-        ctx.font = "bold 23px Georgia";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-
-        streams.forEach((stream, index) => {
-            const totalWidth = stream.width;
-
-            // Desplazamiento hacia la derecha
-            const offset = stream.offset % totalWidth;
-
-            let x = -totalWidth + offset;
-
-            const gradient = ctx.createLinearGradient(
-                0, stream.y - 15,
-                0, stream.y + 15
-            );
-
-            gradient.addColorStop(0, "#fff5e7");
-            gradient.addColorStop(0.5, "#ffe0e8");
-            gradient.addColorStop(1, "#f5b5c5");
-
-            ctx.fillStyle = gradient;
-
-            ctx.shadowColor = "#ffb5c9";
-            ctx.shadowBlur = 7;
-
-            // Repetir el texto para que el movimiento sea infinito
-            while (x < W) {
-                ctx.fillText(stream.text, x, stream.y);
-                x += totalWidth;
-            }
-        });
-
-        ctx.shadowBlur = 0;
-
-        // BRILLO SUPERIOR
-        const shine = ctx.createLinearGradient(
-            0, 60, 0, 370
-        );
-
-        shine.addColorStop(0, "rgba(255,255,255,0.22)");
-        shine.addColorStop(0.5, "rgba(255,255,255,0.04)");
-        shine.addColorStop(1, "rgba(255,255,255,0)");
-
-        heartPath();
-        ctx.fillStyle = shine;
+        ctx.fillStyle = "rgba(35,0,10,0.35)";
+        ctx.beginPath();
+        ctx.ellipse(450, 765, 190 * beat, 22, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.restore();
+        // CUERPO CON LUZ Y VOLUMEN
+        const turned = vertices.map(v => ({
+            s: project(rotate(v.p), beat),
+            n: rotate(v.n)
+        }));
 
-        // BORDE LUMINOSO
-        heartPath();
+        faces
+            .map(face => ({
+                face,
+                z: face.reduce((sum, i) => sum + turned[i].s[2], 0)
+            }))
+            .sort((a, b) => a.z - b.z)
+            .forEach(({ face }) => {
+                const n = [0, 1, 2].map(k =>
+                    face.reduce((sum, i) => sum + turned[i].n[k], 0) / 4
+                );
+                if (n[2] < -0.35) return;
 
-        ctx.strokeStyle = "rgba(255,220,225,0.5)";
-        ctx.lineWidth = 5;
-        ctx.stroke();
+                const light = Math.max(0, -0.45 * n[0] + 0.6 * n[1] + 0.66 * n[2]);
+                const shine = Math.pow(light, 12) * 65;
+
+                ctx.fillStyle = ctx.strokeStyle = `rgb(${
+                    Math.round(70 + 135 * light + shine)}, ${
+                    Math.round(4 + 28 * light + shine)}, ${
+                    Math.round(24 + 50 * light + shine)})`;
+
+                ctx.beginPath();
+                face.forEach((i, k) => {
+                    const [x, y] = turned[i].s;
+                    if (k === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.fill();
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            });
+
+        // FRASES PEGADAS A LA SUPERFICIE
+        ctx.font = text;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff1ec";
+
+        rings.forEach(ring => {
+            if (!ring.samples.length) return;
+
+            ring.letters.forEach(({ letter, at }) => {
+                if (letter === " ") return;
+
+                let s = (at + ring.offset) % ring.width;
+
+                // Repetir la frase si el anillo es más largo que ella
+                for (; s < ring.length; s += ring.width) {
+                    const sample = ring.samples[Math.floor(s / ring.step)];
+                    if (!sample) continue;
+
+                    const n = rotate(sample.n);
+                    const facing = n[2] / (Math.hypot(...n) || 1);
+                    if (facing < 0.12) continue;
+
+                    const [x, y, , k] = project(rotate(sample.p), beat);
+                    const dir = rotate(sample.t);
+                    const unit = k * FONT_SIZE / 40;
+
+                    ctx.globalAlpha = Math.min(1, (facing - 0.12) * 2.2);
+                    ctx.setTransform(
+                        dir[0] * unit, -dir[1] * unit,
+                        0, unit * Math.cos(TILT),
+                        x, y
+                    );
+                    ctx.fillText(letter, 0, 0);
+                }
+            });
+        });
+
+        ctx.globalAlpha = 1;
     }
 
     // ANIMACIÓN
     let previousTime = 0;
-    let animationFrame;
 
     function animate(time) {
-        if (!heart.isConnected) {
-            cancelAnimationFrame(animationFrame);
-            return;
-        }
+        if (!heart.isConnected) return;
 
         const delta = previousTime
             ? Math.min((time - previousTime) / 1000, 0.05)
@@ -899,17 +1111,26 @@ async function addDayHeart(day) {
 
         previousTime = time;
 
-        streams.forEach(stream => {
-            stream.offset += stream.speed * delta;
+        if (dragX === null) {
+            // Vuelve suavemente a su balanceo por el camino más corto
+            const target = 0.75 * Math.sin(time / 1600);
+            const difference = Math.atan2(
+                Math.sin(target - angle),
+                Math.cos(target - angle)
+            );
+            angle += difference * Math.min(1, delta * 2.5);
+        }
+
+        rings.forEach(ring => {
+            ring.offset += ring.speed * delta;
         });
 
-        drawHeart();
-
-        animationFrame = requestAnimationFrame(animate);
+        drawHeart(time);
+        requestAnimationFrame(animate);
     }
 
-    drawHeart();
-    animationFrame = requestAnimationFrame(animate);
+    drawHeart(0);
+    requestAnimationFrame(animate);
 }
 
 // DIBUJAR CALENDARIO
@@ -1068,11 +1289,63 @@ async function loadSharedMessage() {
     bubble.style.display = "block";
 }
 
+// ANIMACIÓN AL ABRIR EL SOBRE
+function playEnvelope(day) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return Promise.resolve();
+    }
+
+    const overlay = document.createElement("div");
+    overlay.className = "envelope-overlay";
+    overlay.innerHTML = `
+        <div class="envelope">
+            <div class="envelope-back"></div>
+            <div class="envelope-letter">Día ${day} ❤️</div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+            <div class="envelope-seal">♥</div>
+        </div>`;
+
+    const envelope = overlay.querySelector(".envelope");
+
+    // CORAZONCITOS QUE SALEN DEL SOBRE
+    for (let i = 0; i < 16; i++) {
+        const spark = document.createElement("div");
+        const direction = Math.PI * 2 * i / 16;
+        const distance = 110 + Math.random() * 70;
+
+        spark.className = "envelope-spark";
+        spark.textContent = "♥";
+        spark.style.fontSize = (14 + Math.random() * 16) + "px";
+        spark.style.setProperty("--x", Math.cos(direction) * distance + "px");
+        spark.style.setProperty("--y", Math.sin(direction) * distance - 40 + "px");
+
+        envelope.appendChild(spark);
+    }
+
+    document.body.appendChild(overlay);
+
+    return new Promise(resolve => {
+        setTimeout(() => {
+            overlay.remove();
+            resolve();
+        }, 1700);
+    });
+}
+
 // ABRIR SOBRE
 async function openDoor(day) {
+    const openId = ++currentOpen;
     const door = doors.find(d => Number(d.day) === day);
+    const button = calendar.querySelector(`[data-day="${day}"]`);
 
     if (!door || !door.unlocked) {
+        // El sobre cerrado se sacude
+        button.animate(
+            [0, -8, 8, -6, 6, 0].map(x => ({ transform: `translateX(${x}px)` })),
+            { duration: 400 }
+        );
+
         message.innerHTML = "";
 
         const text = document.createElement("p");
@@ -1082,6 +1355,9 @@ async function openDoor(day) {
         animateMessage();
         return;
     }
+
+    await playEnvelope(day);
+    if (openId !== currentOpen) return;
 
     message.innerHTML = "";
 
@@ -1094,9 +1370,11 @@ async function openDoor(day) {
     message.append(title, content);
 
     animateMessage();
+    message.scrollIntoView({ behavior: "smooth", block: "start" });
 
     // CORAZÓN ADICIONAL SI ESTÁ ACTIVADO PARA ESTE DÍA
-    await addDayHeart(day);
+    await addDayHeart(day, openId);
+    if (openId !== currentOpen) return;
 
     if (day === 12 || day === 24) {
         celebrateDay24();
@@ -1105,6 +1383,7 @@ async function openDoor(day) {
     // SPOTIFY: SOLO APARECE SI ESE DÍA TIENE ENLACE
     if (door.spotify_url) {
         await addSpotifyPlayer(door.spotify_url);
+        if (openId !== currentOpen) return;
     }
 
     // ARCHIVOS DE LA SORPRESA
@@ -1119,6 +1398,7 @@ async function openDoor(day) {
         .createSignedUrl(door.media_path, 3600);
 
     loading.remove();
+    if (openId !== currentOpen) return;
 
     if (error) {
         console.error(error);
