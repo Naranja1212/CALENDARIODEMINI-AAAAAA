@@ -1573,6 +1573,17 @@ async function openDoor(day) {
     animateMessage();
     message.scrollIntoView({ behavior: "smooth", block: "start" });
 
+    // PRESENTACIÓN ESPECIAL DEL DÍA 8
+if (day === 8) {
+    const presentation = document.createElement("a");
+
+    presentation.href = "presentacion_dia_8.html";
+    presentation.target = "_blank";
+    presentation.rel = "noopener noreferrer";
+    presentation.textContent = "❤️ Abrir nuestro viaje juntos";
+
+    message.appendChild(presentation);
+}
     // CORAZÓN ADICIONAL SI ESTÁ ACTIVADO PARA ESTE DÍA
     await addDayHeart(day, openId);
     if (openId !== currentOpen) return;
